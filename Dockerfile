@@ -1,4 +1,4 @@
-FROM python:3.12
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
 
 ENV PYTHONUNBUFFERED 1
 
@@ -10,17 +10,24 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -qq -y --no
   python3-gdal \
   && rm -rf /var/lib/apt/lists/*
 
-# Requirements have to be pulled and installed here, otherwise caching won't work
-RUN pip install --no-cache-dir -U pip
-RUN pip install --no-cache-dir poetry poetry-plugin-export
-COPY pyproject.toml poetry.lock ./
-RUN poetry export --with dev --without-hashes -f requirements.txt > requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+WORKDIR /app
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-install-project
 
 COPY ./docker-entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r//' /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-WORKDIR /app
+COPY . /app/
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked
+
+ENV PATH="/app/.venv/bin:$PATH"
 
 ENTRYPOINT ["/entrypoint.sh"]

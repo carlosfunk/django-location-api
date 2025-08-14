@@ -166,7 +166,7 @@ def build(c):
     """
     Build source and wheel packages
     """
-    _run(c, "poetry build")
+    _run(c, "uv build")
 
 
 @task(pre=[clean, build])
@@ -174,4 +174,4 @@ def release(c):
     """
     Make a release of the python package to pypi
     """
-    _run(c, "poetry publish")
+    _run(c, "uv publish")

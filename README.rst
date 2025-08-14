@@ -42,10 +42,30 @@ Quick start
 
 5. Access the ``/locations/`` URL.
 
-Run Tests
----------
+Development
+-----------
+
+This project uses `uv <https://docs.astral.sh/uv/>`_ for dependency management.
+
+Install dependencies::
+
+    uv sync
+
+Run tests::
 
     docker compose run --rm django python ./runtests.py
+
+Format code::
+
+    uv run invoke format
+
+Run linting::
+
+    uv run invoke lint
+
+Create migrations:
+
+    docker compose run --rm django python example/manage.py makemigrations
 
 
 Credits

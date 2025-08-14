@@ -19,6 +19,9 @@ services:
       - postgres
     volumes:
       - .:/app
+      - type: volume
+        source: venv
+        target: /app/.venv
     environment:
       - POSTGRES_USER=location_api
       - POSTGRES_PASSWORD=location_api
@@ -30,3 +33,4 @@ services:
 volumes:
   postgres_data_local: {}
   postgres_backup_local: {}
+  venv: # Volume for the virtual environment for persistent in the container.
