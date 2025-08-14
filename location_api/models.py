@@ -5,6 +5,11 @@ from django.template.defaultfilters import slugify
 from django.urls import reverse
 
 
+class ActiveManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(archived=False)
+
+
 class SupplierManager(models.Manager):
     def identify(self, string):
         for supplier in Supplier.objects.all():
@@ -56,6 +61,10 @@ class Location(models.Model):
     gisprecision = models.CharField(max_length=255, blank=True)
 
     attributes = models.JSONField(blank=True, null=True, default=dict)
+    archived = models.BooleanField(default=False)
+
+    objects = ActiveManager()
+    objects_with_archived = models.Manager()
 
     def __str__(self):
         return self.name
@@ -76,3 +85,8 @@ class Location(models.Model):
                 slug_parts.append(self.supplier.name)
         self.slug = slugify(" ".join(slug_parts)[:50])
         super().save(*args, **kwargs)
+
+    def archive(self):
+        """Archive this location"""
+        self.archived = True
+        self.save(update_fields=["archived"])
