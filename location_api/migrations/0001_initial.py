@@ -8,35 +8,23 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
     initial = True
 
-    dependencies = []
+    dependencies = [
+        ("location_api_core", "0001_initial"),
+    ]
 
     operations = [
         migrations.CreateModel(
-            name="Supplier",
-            fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
-                ("name", models.CharField(max_length=255, unique=True)),
-            ],
-            options={
-                "ordering": ("name",),
-            },
-        ),
-        migrations.CreateModel(
-            name="SupplierAlias",
-            fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
-                ("regex", models.CharField(max_length=255)),
-                ("supplier", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to="location_api.supplier")),
-            ],
-            options={
-                "verbose_name_plural": "Supplier alias's",
-                "ordering": ("supplier",),
-            },
-        ),
-        migrations.CreateModel(
             name="Location",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
                 ("created", models.DateTimeField(auto_now_add=True)),
                 ("modified", models.DateTimeField(auto_now=True)),
                 ("name", models.CharField(max_length=255)),
@@ -51,7 +39,7 @@ class Migration(migrations.Migration):
                         null=True,
                         on_delete=django.db.models.deletion.CASCADE,
                         related_name="locations",
-                        to="location_api.supplier",
+                        to="location_api_core.Supplier",
                     ),
                 ),
             ],

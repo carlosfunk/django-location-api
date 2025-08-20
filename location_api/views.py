@@ -7,8 +7,7 @@ from rest_framework.views import APIView
 from rest_framework_gis.filters import InBBoxFilter
 from rest_framework.renderers import JSONRenderer
 
-from location_api.models import Location
-from location_api.serializers import LocationSerializer
+from location_api.serializers import LocationSerializer, get_location_model
 
 
 class InBBoxFilterGoogle(InBBoxFilter):
@@ -38,47 +37,47 @@ class InBBoxFilterGoogle(InBBoxFilter):
 
 class LocationViewSet(viewsets.ModelViewSet):
     """
-        API endpoint that allows locations to be viewed or edited.
+    API endpoint that allows locations to be viewed or edited.
 
-        /api/location/1
+    /api/location/1
 
-        {
-            "id": 1,
-            "type": "Feature",
-            "geometry": {
-                "type": "Point",
-                "coordinates": [
-                    175.4909113113731,
-                    -37.775447241640535
+    {
+        "id": 1,
+        "type": "Feature",
+        "geometry": {
+            "type": "Point",
+            "coordinates": [
+                175.4909113113731,
+                -37.775447241640535
+            ]
+        },
+        "properties": {
+            "country_code": "NZ",
+            "gisprecision": "",
+            "url": "http://127.0.0.1:8000/api/location/1?format=api",
+            "name": "Cambridge",
+            "supplier": "CCS",
+            "attributes": {
+                "chargers": [
+                    {
+                        "type": "CCS",
+                        "power": "50kW",
+                        "price": "0.80"
+                    }
                 ]
-            },
-            "properties": {
-                "country_code": "NZ",
-                "gisprecision": "",
-                "url": "http://127.0.0.1:8000/api/location/1?format=api",
-                "name": "Cambridge",
-                "supplier": "CCS",
-                "attributes": {
-                    "chargers": [
-                        {
-                            "type": "CCS",
-                            "power": "50kW",
-                            "price": "0.80"
-                        }
-                    ]
-                }
             }
         }
+    }
 
-        /api/location/?in_bbox=-90,29,-89,35
-        min Lon, min Lat, max Lon, max Lat
+    /api/location/?in_bbox=-90,29,-89,35
+    min Lon, min Lat, max Lon, max Lat
 
-        lat_lo,lng_lo,lat_hi,lng_hi
+    lat_lo,lng_lo,lat_hi,lng_hi
 
-        {"type":"FeatureCollection","features":[{"id":24,"type":"Feature","geometry":{"type":"Point","coordinates":[175.28016,-37.791108]},"properties":{"location_id":23,"country_code":"NZ","gisprecision":"manual"}}]}
+    {"type":"FeatureCollection","features":[{"id":24,"type":"Feature","geometry":{"type":"Point","coordinates":[175.28016,-37.791108]},"properties":{"location_id":23,"country_code":"NZ","gisprecision":"manual"}}]}
     """
 
-    queryset = Location.objects.all()
+    queryset = get_location_model().objects.all()
     serializer_class = LocationSerializer
     bbox_filter_field = "point"
     filter_backends = (InBBoxFilter, InBBoxFilterGoogle)
@@ -102,21 +101,18 @@ class LocationSearchView(APIView):
 
             # TODO this search needs to cover attributes JSONField too
             for term in terms:
-                term_query = (
-                    Q(name__icontains=term)
-                    | Q(supplier__name__icontains=term)
-                )
+                term_query = Q(name__icontains=term) | Q(supplier__name__icontains=term)
                 query &= term_query
 
-            locations = Location.objects.filter(query).order_by("name")
+            locations = get_location_model().objects.filter(query).order_by("name")
 
             location_data = [
-                    {
-                        "label": "%s" % location,
-                        "value": f"{location.id}-{location.slug}",
-                    }
-                    for location in locations
-                ]
+                {
+                    "label": "%s" % location,
+                    "value": f"{location.id}-{location.slug}",
+                }
+                for location in locations
+            ]
 
             return Response(location_data)
         else:

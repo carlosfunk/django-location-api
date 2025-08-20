@@ -1,16 +1,18 @@
 [project]
 name = "django-location-api"
-version = "0.1.1"
+version = "0.2.0"
 description = "Django package for location services"
 authors = [{ name = "Carl Robben", email = "carl@successmonkey.co.nz" }]
-requires-python = ">=3.10,<4"
+requires-python = ">=3.9,<4"
 readme = "README.rst"
 license = "BSD-3-Clause"
 classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
-    "Framework :: Django :: 4.1",
-    "Development Status :: 2 - Pre-Alpha",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.1",
+    "Framework :: Django :: 5.2",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: BSD License",
     "Natural Language :: English",
@@ -19,14 +21,16 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Scientific/Engineering :: GIS"
 ]
 dependencies = [
-    "django~=4.2",
-    "djangorestframework>=3.14.0,<4",
-    "djangorestframework-gis~=1.0",
-    "django-filter~=24.3",
+    "django>=4.2",
+    "djangorestframework>=3.13.0",
+    "djangorestframework-gis>=0.18",
+    "django-filter>=21.1",
 ]
 
 [project.urls]
@@ -45,18 +49,19 @@ dev-dependencies = [
     "black",
     "faker>=18.4.0,<19",
     "factory-boy>=3.2.1,<4",
-    "django-environ>=0.8.1,<0.9",
-    "psycopg2-binary>=2.9.6,<3",
+    "django-environ>=0.6.0",
+    "psycopg2-binary",
 ]
 
 [tool.hatch.build.targets.sdist]
 include = [
+    "location_api_core",
     "location_api",
     "tests",
 ]
 
 [tool.hatch.build.targets.wheel]
-include = ["location_api"]
+include = ["location_api_core", "location_api"]
 
 [build-system]
 requires = ["hatchling"]

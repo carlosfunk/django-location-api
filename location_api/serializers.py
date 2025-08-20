@@ -1,7 +1,18 @@
+from django.conf import settings
 from rest_framework import serializers
 from rest_framework_gis.serializers import GeoFeatureModelSerializer
 
-from location_api.models import Location
+
+def get_location_model():
+    """Get the Location model to use for serialization"""
+    from django.apps import apps
+
+    # Allow override via settings
+    model_path = getattr(
+        settings, "LOCATION_API_LOCATION_MODEL", "location_api.Location"
+    )
+    app_label, model_name = model_path.split(".")
+    return apps.get_model(app_label, model_name)
 
 
 class LocationSerializer(
@@ -10,7 +21,7 @@ class LocationSerializer(
     supplier = serializers.StringRelatedField()
 
     class Meta:
-        model = Location
+        model = get_location_model()
         geo_field = "point"
         fields = (
             "id",
