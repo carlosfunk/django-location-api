@@ -83,7 +83,7 @@ def test(c):
     """
     Run tests
     """
-    _run(c, "pytest")
+    _run(c, "python ./runtests.py")
 
 
 @task(help={'publish': "Publish the result via coveralls"})
