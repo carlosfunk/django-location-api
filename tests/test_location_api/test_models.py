@@ -52,9 +52,7 @@ class TestLocation(TestCase):
         active_location = Location.objects.create(
             name="Active Location", point=Point(-122.4194, 37.7749), archived=False
         )
-        archived_location = Location.objects.create(
-            name="Archived Location", point=Point(-122.4194, 37.7749), archived=True
-        )
+        Location.objects.create(name="Archived Location", point=Point(-122.4194, 37.7749), archived=True)
 
         # Default manager should exclude archived
         self.assertEqual(Location.objects.count(), 1)

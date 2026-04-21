@@ -3,8 +3,8 @@ import factory.django
 from django.contrib.gis.geos import fromstr
 from faker import Factory as Faker
 
-from location_api_core.models import Supplier, SupplierAlias
 from location_api.models import Location
+from location_api_core.models import Supplier, SupplierAlias
 
 fake = Faker.create()
 

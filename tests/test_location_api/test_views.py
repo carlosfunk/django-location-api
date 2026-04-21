@@ -27,10 +27,7 @@ class LocationAPITests(APITestCase):
 
     def test_location_bbox_search(self):
         """Test bounding box search functionality"""
-        url = (
-            reverse("location-list")
-            + "?in_gbbox=-37.802284,175.213435,-37.765111,175.351365"
-        )
+        url = reverse("location-list") + "?in_gbbox=-37.802284,175.213435,-37.765111,175.351365"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertNotEqual(response.data["features"], [])
@@ -112,7 +109,7 @@ class LocationSearchAPITests(APITestCase):
     def test_search_multiple_terms(self):
         """Test search with multiple terms"""
         supplier = SupplierFactory(name="TestSupplier")
-        location = LocationFactory(name="Central Park", supplier=supplier)
+        LocationFactory(name="Central Park", supplier=supplier)
 
         # Search for both terms
         url = reverse("search") + "?term=Central TestSupplier"

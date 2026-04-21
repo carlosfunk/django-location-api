@@ -10,12 +10,8 @@ class TestSupplierManager(TestCase):
         self.supplier2 = Supplier.objects.create(name="ChargePoint")
 
         # Create aliases
-        SupplierAlias.objects.create(
-            regex=r"Tesla.*Supercharger", supplier=self.supplier1
-        )
-        SupplierAlias.objects.create(
-            regex=r"Supercharger.*Network", supplier=self.supplier1
-        )
+        SupplierAlias.objects.create(regex=r"Tesla.*Supercharger", supplier=self.supplier1)
+        SupplierAlias.objects.create(regex=r"Supercharger.*Network", supplier=self.supplier1)
         SupplierAlias.objects.create(regex=r"CP\d+", supplier=self.supplier2)
 
     def test_identify_exact_name_match(self):

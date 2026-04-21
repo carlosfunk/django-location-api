@@ -2,10 +2,10 @@ from django.contrib.gis.geos import Polygon
 from django.db.models import Q
 from rest_framework import status, viewsets
 from rest_framework.exceptions import ParseError
+from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_gis.filters import InBBoxFilter
-from rest_framework.renderers import JSONRenderer
 
 from location_api.serializers import LocationSerializer, get_location_model
 
@@ -20,10 +20,8 @@ class InBBoxFilterGoogle(InBBoxFilter):
 
         try:
             lat_lo, lng_lo, lat_hi, lng_hi = (float(n) for n in bbox_string.split(","))
-        except ValueError:
-            raise ParseError(
-                f"Invalid bbox string supplied for parameter {self.bbox_param}"
-            )
+        except ValueError as err:
+            raise ParseError(f"Invalid bbox string supplied for parameter {self.bbox_param}") from err
 
         # min Lon, min Lat, max Lon, max Lat
         x = Polygon.from_bbox((lng_lo, lat_lo, lng_hi, lat_hi))
@@ -108,7 +106,7 @@ class LocationSearchView(APIView):
 
             location_data = [
                 {
-                    "label": "%s" % location,
+                    "label": f"{location}",
                     "value": f"{location.id}-{location.slug}",
                 }
                 for location in locations

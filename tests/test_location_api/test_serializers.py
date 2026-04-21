@@ -1,5 +1,4 @@
 from django.test import TestCase, override_settings
-from django.contrib.gis.geos import Point
 from rest_framework.test import APIRequestFactory
 
 from location_api.serializers import LocationSerializer, get_location_model
@@ -62,6 +61,7 @@ class LocationSerializerTests(TestCase):
         """Test get_location_model respects custom model setting"""
         # First create the custom model
         from django.contrib.gis.db import models
+
         from location_api_core.models import AbstractBaseLocation
 
         class CustomLocationModel(AbstractBaseLocation):
@@ -78,7 +78,7 @@ class LocationSerializerTests(TestCase):
         # This would normally work with a real custom model in settings
         # For this test, we'll just verify the function tries to load it
         try:
-            model = get_location_model()
+            get_location_model()
             # If it doesn't raise an exception, the function is working
         except Exception as e:
             # Expected since we don't have a real custom model in our test setup

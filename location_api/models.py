@@ -9,4 +9,4 @@ class Location(AbstractBaseLocation):
 
 
 # Re-export core models for convenience
-__all__ = ['Location', 'Supplier', 'SupplierAlias']
+__all__ = ["Location", "Supplier", "SupplierAlias"]

@@ -1,7 +1,7 @@
 from django.contrib.gis.geos import Point
 from django.test import TestCase
 
-from location_api_core.models import Supplier, SupplierAlias, AbstractBaseLocation
+from location_api_core.models import AbstractBaseLocation, Supplier, SupplierAlias
 
 
 class TestSupplier(TestCase):
@@ -41,9 +41,7 @@ class TestSupplierAlias(TestCase):
         self.supplier = Supplier.objects.create(name="Tesla")
 
     def test_supplier_alias_creation(self):
-        alias = SupplierAlias.objects.create(
-            regex=r"Tesla.*Supercharger", supplier=self.supplier
-        )
+        alias = SupplierAlias.objects.create(regex=r"Tesla.*Supercharger", supplier=self.supplier)
         self.assertEqual(str(alias), "Tesla.*Supercharger")
         self.assertEqual(alias.supplier, self.supplier)
 
@@ -102,9 +100,7 @@ class TestAbstractBaseLocation(TestCase):
         """Test the archive method"""
         from location_api.models import Location
 
-        location = Location.objects.create(
-            name="Test Location", point=Point(-122.4194, 37.7749)
-        )
+        location = Location.objects.create(name="Test Location", point=Point(-122.4194, 37.7749))
 
         self.assertFalse(location.archived)
         location.archive()

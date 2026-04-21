@@ -8,16 +8,12 @@ def get_location_model():
     from django.apps import apps
 
     # Allow override via settings
-    model_path = getattr(
-        settings, "LOCATION_API_LOCATION_MODEL", "location_api.Location"
-    )
+    model_path = getattr(settings, "LOCATION_API_LOCATION_MODEL", "location_api.Location")
     app_label, model_name = model_path.split(".")
     return apps.get_model(app_label, model_name)
 
 
-class LocationSerializer(
-    serializers.HyperlinkedModelSerializer, GeoFeatureModelSerializer
-):
+class LocationSerializer(serializers.HyperlinkedModelSerializer, GeoFeatureModelSerializer):
     supplier = serializers.StringRelatedField()
 
     class Meta:
