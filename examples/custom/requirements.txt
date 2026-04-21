@@ -1,0 +1,6 @@
+django-location-api
+django>=4.2
+djangorestframework>=3.13.0
+djangorestframework-gis>=0.18
+django-filter>=21.1
+psycopg2-binary
