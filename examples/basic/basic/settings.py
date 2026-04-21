@@ -7,9 +7,6 @@ abstract base model to define a custom Location, see `examples/custom/`.
 """
 
 import os
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = "django-insecure-d&n+uf9918+%o$)1zczhiw4s_7@pqjot+4hf37)od25q82-%)z"
 

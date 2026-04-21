@@ -10,9 +10,6 @@ Note: `location_api` (the concrete app) is NOT installed — only
 """
 
 import os
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = "django-insecure-custom-example-key-do-not-use-in-production"
 

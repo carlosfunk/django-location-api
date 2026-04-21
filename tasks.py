@@ -12,9 +12,6 @@ from pathlib import Path
 from invoke import task
 
 ROOT_DIR = Path(__file__).parent
-TEST_DIR = ROOT_DIR.joinpath("tests")
-CORE_DIR = ROOT_DIR.joinpath("location_api_core")
-API_DIR = ROOT_DIR.joinpath("location_api")
 TOX_DIR = ROOT_DIR.joinpath(".tox")
 COVERAGE_FILE = ROOT_DIR.joinpath(".coverage")
 COVERAGE_DIR = ROOT_DIR.joinpath("htmlcov")
@@ -22,7 +19,7 @@ COVERAGE_REPORT = COVERAGE_DIR.joinpath("index.html")
 DOCS_DIR = ROOT_DIR.joinpath("docs")
 DOCS_BUILD_DIR = DOCS_DIR.joinpath("_build")
 DOCS_INDEX = DOCS_BUILD_DIR.joinpath("index.html")
-PYTHON_DIRS = [str(d) for d in [CORE_DIR, API_DIR, TEST_DIR]]
+PYTHON_DIRS = [str(ROOT_DIR / d) for d in ("location_api_core", "location_api", "tests")]
 
 
 def _delete_file(file):
@@ -73,7 +70,8 @@ def coverage(c, publish=False):
     """
     Create coverage report
     """
-    _run(c, "coverage run --source {} -m pytest".format(",".join([str(CORE_DIR), str(API_DIR)])))
+    source = ",".join(str(ROOT_DIR / d) for d in ("location_api_core", "location_api"))
+    _run(c, f"coverage run --source {source} ./runtests.py")
     _run(c, "coverage report")
     if publish:
         # Publish the results via coveralls
