@@ -64,10 +64,10 @@ Ready to contribute? Here's how to set up `django-location-api` for local develo
 
     $ git clone git@github.com:your_name_here/django-location-api.git
 
-#. Ensure `poetry is installed`_.
-#. Install dependencies and start your virtualenv::
+#. Ensure `uv is installed`_.
+#. Install dependencies::
 
-    $ poetry install
+    $ uv sync
 
 #. Create a branch for local development::
 
@@ -75,10 +75,16 @@ Ready to contribute? Here's how to set up `django-location-api` for local develo
 
    Now you can make your changes locally.
 
-#. When you're done making changes, check that your changes pass the
-   tests, including testing other Python versions, with tox::
+#. When you're done making changes, run the formatter, linter, and tests::
 
-    $ tox
+    $ uv run invoke format
+    $ uv run invoke lint
+    $ uv run python ./runtests.py
+
+   Tests require PostgreSQL with the PostGIS extension. The project ships a
+   Docker Compose setup if you'd prefer to run tests in a container::
+
+    $ docker compose run --rm django python ./runtests.py
 
 #. Commit your changes and push your branch to GitHub::
 
@@ -88,7 +94,21 @@ Ready to contribute? Here's how to set up `django-location-api` for local develo
 
 #. Submit a pull request through the GitHub website.
 
-.. _poetry is installed: https://python-poetry.org/docs/
+.. _uv is installed: https://docs.astral.sh/uv/getting-started/installation/
+
+Code Style
+----------
+
+This project uses `ruff`_ for both formatting and linting. Configuration lives
+in ``pyproject.toml`` under ``[tool.ruff]``.
+
+* Format your code with ``uv run invoke format``.
+* Check formatting and lint rules with ``uv run invoke format --check`` and
+  ``uv run invoke lint``.
+
+CI will run both checks on every pull request.
+
+.. _ruff: https://docs.astral.sh/ruff/
 
 Pull Request Guidelines
 -----------------------
@@ -99,26 +119,29 @@ Before you submit a pull request, check that it meets these guidelines:
 2. If the pull request adds functionality, the docs should be updated. Put
    your new functionality into a function with a docstring, and add the
    feature to the list in README.rst.
-3. The pull request should work for Python 3.10, 3.11, and 3.12. Check
-   https://travis-ci.com/carlosfunk/django-location-api/pull_requests
-   and make sure that the tests pass for all supported Python versions.
+3. The pull request should work for Python 3.9 through 3.13 and Django 4.2,
+   5.1, and 5.2. GitHub Actions runs the full matrix against every pull
+   request — see the CI badge on the README.
 
 Tips
 ----
 
-To run a subset of tests::
+To run a subset of tests, pass a dotted test path to the runner::
 
-    $ python -m unittest tests.test_django-location-api
+    $ uv run python ./runtests.py tests.test_location_api.test_models
 
 Deploying
 ---------
 
 A reminder for the maintainers on how to deploy.
-Make sure all your changes are committed (including an entry in HISTORY.rst).
+Make sure all your changes are committed (including an entry in ``CHANGELOG.md``).
 Then run::
 
-$ bump2version patch # possible: major / minor / patch
-$ git push
-$ git push --tags
+    $ bump2version patch  # possible: major / minor / patch
+    $ git push
+    $ git push --tags
 
-Travis will then deploy to PyPI if tests pass.
+GitHub Actions will run the full test matrix on the tag. To publish to PyPI,
+run::
+
+    $ uv run invoke release
