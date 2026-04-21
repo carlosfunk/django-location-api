@@ -3,18 +3,18 @@ Tasks for maintaining the project.
 
 Execute 'invoke --list' for guidance on using Invoke
 """
-import shutil
+
 import platform
+import shutil
+import webbrowser
+from pathlib import Path
 
 from invoke import task
-from pathlib import Path
-import webbrowser
-
 
 ROOT_DIR = Path(__file__).parent
-SETUP_FILE = ROOT_DIR.joinpath("setup.py")
 TEST_DIR = ROOT_DIR.joinpath("tests")
-SOURCE_DIR = ROOT_DIR.joinpath("django-location-api")
+CORE_DIR = ROOT_DIR.joinpath("location_api_core")
+API_DIR = ROOT_DIR.joinpath("location_api")
 TOX_DIR = ROOT_DIR.joinpath(".tox")
 COVERAGE_FILE = ROOT_DIR.joinpath(".coverage")
 COVERAGE_DIR = ROOT_DIR.joinpath("htmlcov")
@@ -22,7 +22,7 @@ COVERAGE_REPORT = COVERAGE_DIR.joinpath("index.html")
 DOCS_DIR = ROOT_DIR.joinpath("docs")
 DOCS_BUILD_DIR = DOCS_DIR.joinpath("_build")
 DOCS_INDEX = DOCS_BUILD_DIR.joinpath("index.html")
-PYTHON_DIRS = [str(d) for d in [SOURCE_DIR, TEST_DIR]]
+PYTHON_DIRS = [str(d) for d in [CORE_DIR, API_DIR, TEST_DIR]]
 
 
 def _delete_file(file):
@@ -37,45 +37,27 @@ def _delete_file(file):
 
 
 def _run(c, command):
-    return c.run(command, pty=platform.system() != 'Windows')
+    return c.run(command, pty=platform.system() != "Windows")
 
 
-@task(help={'check': "Checks if source is formatted without applying changes"})
+@task(help={"check": "Checks if source is formatted without applying changes"})
 def format(c, check=False):
     """
-    Format code
+    Format code with ruff
     """
     python_dirs_string = " ".join(PYTHON_DIRS)
-    # Run yapf
-    yapf_options = '--diff' if check else ''
-    _run(c, "black {} {}".format(yapf_options, python_dirs_string))
-    # Run isort
-    isort_options = '--recursive {}'.format(
-        '--check-only --diff' if check else '')
-    _run(c, "isort {} {}".format(isort_options, python_dirs_string))
+    format_opts = "--check" if check else ""
+    _run(c, f"ruff format {format_opts} {python_dirs_string}")
+    check_opts = "" if check else "--fix"
+    _run(c, f"ruff check {check_opts} {python_dirs_string}")
 
 
 @task
-def lint_flake8(c):
-    """
-    Lint code with flake8
-    """
-    _run(c, "flake8 {}".format(" ".join(PYTHON_DIRS)))
-
-
-@task
-def lint_pylint(c):
-    """
-    Lint code with pylint
-    """
-    _run(c, "pylint {}".format(" ".join(PYTHON_DIRS)))
-
-
-@task(lint_flake8, lint_pylint)
 def lint(c):
     """
-    Run all linting
+    Lint code with ruff
     """
+    _run(c, "ruff check {}".format(" ".join(PYTHON_DIRS)))
 
 
 @task
@@ -86,12 +68,12 @@ def test(c):
     _run(c, "python ./runtests.py")
 
 
-@task(help={'publish': "Publish the result via coveralls"})
+@task(help={"publish": "Publish the result via coveralls"})
 def coverage(c, publish=False):
     """
     Create coverage report
     """
-    _run(c, "coverage run --source {} -m pytest".format(SOURCE_DIR))
+    _run(c, "coverage run --source {} -m pytest".format(",".join([str(CORE_DIR), str(API_DIR)])))
     _run(c, "coverage report")
     if publish:
         # Publish the results via coveralls
@@ -102,12 +84,12 @@ def coverage(c, publish=False):
         webbrowser.open(COVERAGE_REPORT.as_uri())
 
 
-@task(help={'launch': "Launch documentation in the web browser"})
+@task(help={"launch": "Launch documentation in the web browser"})
 def docs(c, launch=True):
     """
     Generate documentation
     """
-    _run(c, "sphinx-build -b html {} {}".format(DOCS_DIR, DOCS_BUILD_DIR))
+    _run(c, f"sphinx-build -b html {DOCS_DIR} {DOCS_BUILD_DIR}")
     if launch:
         webbrowser.open(DOCS_INDEX.as_uri())
 
@@ -117,7 +99,7 @@ def clean_docs(c):
     """
     Clean up files from documentation builds
     """
-    _run(c, "rm -fr {}".format(DOCS_BUILD_DIR))
+    _run(c, f"rm -fr {DOCS_BUILD_DIR}")
 
 
 @task
