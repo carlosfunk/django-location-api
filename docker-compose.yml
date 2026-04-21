@@ -1,3 +1,22 @@
+x-django-common: &django-common
+  build:
+    context: .
+    dockerfile: ./Dockerfile
+  image: django-location-api-django
+  depends_on:
+    - postgres
+  volumes:
+    - .:/app
+    - type: volume
+      source: venv
+      target: /app/.venv
+  environment:
+    - POSTGRES_HOST=postgres
+    - POSTGRES_DB=location_api
+    - POSTGRES_USER=location_api
+    - POSTGRES_PASSWORD=location_api
+    - DJANGO_READ_DOT_ENV_FILE=True
+
 services:
   postgres:
     image: postgis/postgis
@@ -12,44 +31,15 @@ services:
       - POSTGRES_PASSWORD=location_api
 
   django:
-    build:
-      context: .
-      dockerfile: ./Dockerfile
-    depends_on:
-      - postgres
-    volumes:
-      - .:/app
-      - type: volume
-        source: venv
-        target: /app/.venv
-    environment:
-      - POSTGRES_HOST=postgres
-      - POSTGRES_DB=location_api
-      - POSTGRES_USER=location_api
-      - POSTGRES_PASSWORD=location_api
-      - DJANGO_READ_DOT_ENV_FILE=True
+    <<: *django-common
     ports:
       - "8000:8000"
     command: python -Wall examples/basic/manage.py runserver 0.0.0.0:8000
 
   # Run with: docker compose --profile custom up custom-example
   custom-example:
+    <<: *django-common
     profiles: ["custom"]
-    build:
-      context: .
-      dockerfile: ./Dockerfile
-    depends_on:
-      - postgres
-    volumes:
-      - .:/app
-      - type: volume
-        source: venv
-        target: /app/.venv
-    environment:
-      - POSTGRES_HOST=postgres
-      - POSTGRES_DB=location_api
-      - POSTGRES_USER=location_api
-      - POSTGRES_PASSWORD=location_api
     ports:
       - "8001:8000"
     command: python examples/custom/manage.py runserver 0.0.0.0:8000
