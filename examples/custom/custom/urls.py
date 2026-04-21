@@ -2,13 +2,12 @@
 
 from django.contrib import admin
 from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
 from myapp.views import CustomLocationViewSet
 
-from rest_framework.routers import DefaultRouter
-
 router = DefaultRouter()
-router.register(r"location", CustomLocationViewSet, basename="location")
+router.register(r"location", CustomLocationViewSet)
 
 urlpatterns = [
     path("admin/", admin.site.urls),

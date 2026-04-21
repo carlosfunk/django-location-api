@@ -1,9 +1,7 @@
-from rest_framework import viewsets
+from location_api.views import LocationViewSet
 
-from myapp.models import CustomLocation
 from myapp.serializers import CustomLocationSerializer
 
 
-class CustomLocationViewSet(viewsets.ModelViewSet):
-    queryset = CustomLocation.objects.all()
+class CustomLocationViewSet(LocationViewSet):
     serializer_class = CustomLocationSerializer
