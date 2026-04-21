@@ -4,9 +4,23 @@ Django Location API
 
 .. image:: https://github.com/carlosfunk/django-location-api/actions/workflows/ci.yml/badge.svg
         :target: https://github.com/carlosfunk/django-location-api/actions/workflows/ci.yml
+        :alt: CI Status
 
 .. image:: https://img.shields.io/pypi/v/django-location-api.svg
         :target: https://pypi.python.org/pypi/django-location-api
+        :alt: PyPI Version
+
+.. image:: https://img.shields.io/pypi/pyversions/django-location-api.svg
+        :target: https://pypi.python.org/pypi/django-location-api
+        :alt: Python Versions
+
+.. image:: https://img.shields.io/badge/django-4.2%20%7C%205.1%20%7C%205.2-44B78B.svg
+        :target: https://www.djangoproject.com/
+        :alt: Django Versions
+
+.. image:: https://img.shields.io/badge/license-BSD--3--Clause-blue.svg
+        :target: https://github.com/carlosfunk/django-location-api/blob/main/LICENSE
+        :alt: License
 
 Django package for location services.
 
@@ -185,27 +199,37 @@ Models
 Development
 -----------
 
-This project uses `uv <https://docs.astral.sh/uv/>`_ for dependency management.
+This project uses `uv <https://docs.astral.sh/uv/>`_ for dependency management
+and ships a Docker Compose setup that provides PostgreSQL + PostGIS and the
+full test environment.
 
-Install dependencies::
+Install dependencies locally (for formatting / linting only — the test
+suite requires PostGIS, which is easiest to get via Docker)::
 
     uv sync
 
-Run tests::
+Run the test suite (45 tests, all under Docker)::
 
     docker compose run --rm django python ./runtests.py
 
-Format code::
+Run the example projects (see ``examples/`` for walkthroughs)::
+
+    # Basic example (concrete Location model) — http://localhost:8000
+    docker compose run --rm django python examples/basic/manage.py migrate
+    docker compose up django
+
+    # Custom example (AbstractBaseLocation + extra fields) — http://localhost:8001
+    docker compose run --rm -T custom-example python examples/custom/manage.py migrate
+    docker compose --profile custom up custom-example
+
+Format and lint::
 
     uv run invoke format
-
-Run linting::
-
     uv run invoke lint
 
-Create migrations:
+Create / update migrations for the concrete ``location_api`` app::
 
-    docker compose run --rm django python example/manage.py makemigrations
+    docker compose run --rm django python examples/basic/manage.py makemigrations location_api
 
 Credits
 -------
