@@ -1,6 +1,8 @@
 import re
 
 from django.contrib.gis.db import models
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVectorField
 from django.template.defaultfilters import slugify
 from django.urls import reverse
 
@@ -68,6 +70,11 @@ class AbstractBaseLocation(models.Model):
     attributes = models.JSONField(blank=True, null=True, default=dict)
     archived = models.BooleanField(default=False)
 
+    # Maintained by a Postgres trigger (see location_api_core.signals) so
+    # attribute-value matches stay GIN-indexed even on bulk writes that
+    # bypass Django's ORM.
+    search_vector = SearchVectorField(null=True, editable=False)
+
     objects = ActiveManager()
     objects_with_archived = models.Manager()
 
@@ -77,6 +84,9 @@ class AbstractBaseLocation(models.Model):
     class Meta:
         abstract = True
         ordering = ("name",)
+        indexes = [
+            GinIndex(fields=["search_vector"], name="%(class)s_search_gin"),
+        ]
 
     def get_absolute_url(self):
         return reverse("location-detail", kwargs={"pk": self.id})

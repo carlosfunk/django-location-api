@@ -126,3 +126,60 @@ class LocationSearchAPITests(APITestCase):
 
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.data, [])
+
+    def test_search_matches_attribute_string_value(self):
+        """Values stored in attributes JSON are full-text searchable."""
+        target = LocationFactory(
+            name="Aardvark Station",
+            attributes={"operator": "Tesla Supercharger"},
+        )
+        url = reverse("search") + "?term=tesla"
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        labels = [row["label"] for row in resp.data]
+        self.assertIn(target.name, labels)
+
+    def test_search_matches_nested_attribute_value(self):
+        """Nested string values inside attributes JSON are searchable."""
+        target = LocationFactory(
+            name="Some Charger",
+            attributes={"address": {"street": "42 Lambton Quay"}},
+        )
+        url = reverse("search") + "?term=lambton"
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        labels = [row["label"] for row in resp.data]
+        self.assertIn(target.name, labels)
+
+    def test_search_does_not_match_attribute_keys(self):
+        """JSON keys themselves are not indexed, so searching for a word
+        that only appears as a key name (e.g. 'operator') must not return
+        the Location unless that word is also a *value* somewhere."""
+        LocationFactory(
+            name="Keyword Only In Keys",
+            attributes={"operator": "NorthPole"},
+        )
+        url = reverse("search") + "?term=operator"
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        labels = [row["label"] for row in resp.data]
+        self.assertNotIn("Keyword Only In Keys", labels)
+
+    def test_search_vector_updates_on_attribute_change(self):
+        """Editing attributes should re-populate search_vector via trigger."""
+        loc = LocationFactory(
+            name="Mutable Spot",
+            attributes={"operator": "OldCo"},
+        )
+
+        resp = self.client.get(reverse("search") + "?term=oldco")
+        self.assertIn(loc.name, [r["label"] for r in resp.data])
+
+        loc.attributes = {"operator": "NewCo"}
+        loc.save()
+
+        resp = self.client.get(reverse("search") + "?term=oldco")
+        self.assertNotIn(loc.name, [r["label"] for r in resp.data])
+
+        resp = self.client.get(reverse("search") + "?term=newco")
+        self.assertIn(loc.name, [r["label"] for r in resp.data])
