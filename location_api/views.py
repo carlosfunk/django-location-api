@@ -1,5 +1,6 @@
 from django.contrib.gis.geos import Polygon
-from django.db.models import Q
+from django.contrib.postgres.search import SearchQuery, SearchRank
+from django.db.models import F, Q
 from rest_framework import status, viewsets
 from rest_framework.exceptions import ParseError
 from rest_framework.renderers import JSONRenderer
@@ -91,30 +92,38 @@ class LocationSearchView(APIView):
     renderer_classes = [JSONRenderer]
 
     def get(self, request, format=None):
-        if "term" in request.GET:
-            terms = [x for x in request.GET["term"].split(" ") if x]
-
-            # Build a combined Q object that requires ALL terms to match
-            query = Q()
-
-            # TODO this search needs to cover attributes JSONField too
-            for term in terms:
-                term_query = Q(name__icontains=term) | Q(supplier__name__icontains=term)
-                query &= term_query
-
-            locations = get_location_model().objects.filter(query).order_by("name")
-
-            location_data = [
-                {
-                    "label": f"{location}",
-                    "value": f"{location.id}-{location.slug}",
-                }
-                for location in locations
-            ]
-
-            return Response(location_data)
-        else:
+        if "term" not in request.GET:
             return Response(
                 {"detail": "No search term provided"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        terms = [t for t in request.GET["term"].split() if t]
+        if not terms:
+            return Response([])
+
+        # Supplier name is OR'd separately rather than denormalised into
+        # search_vector — propagating supplier renames through every
+        # related Location row is more expensive than the fallback scan.
+        query = Q()
+        for term in terms:
+            term_query = SearchQuery(term, search_type="plain", config="simple")
+            query &= Q(search_vector=term_query) | Q(supplier__name__icontains=term)
+
+        rank_query = SearchQuery(" ".join(terms), search_type="websearch", config="simple")
+
+        locations = (
+            get_location_model()
+            .objects.annotate(rank=SearchRank(F("search_vector"), rank_query))
+            .filter(query)
+            .order_by("-rank", "name")[:50]
+        )
+
+        location_data = [
+            {
+                "label": f"{location}",
+                "value": f"{location.id}-{location.slug}",
+            }
+            for location in locations
+        ]
+        return Response(location_data)
