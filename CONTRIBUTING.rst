@@ -133,15 +133,33 @@ To run a subset of tests, pass a dotted test path to the runner::
 Deploying
 ---------
 
-A reminder for the maintainers on how to deploy.
-Make sure all your changes are committed (including an entry in ``CHANGELOG.md``).
-Then run::
+A reminder for the maintainers on how to release a version.
 
-    $ bump2version patch  # possible: major / minor / patch
-    $ git push
-    $ git push --tags
+1. On the pull request branch, add an entry to ``CHANGELOG.rst`` under a
+   heading with the new version and the date.
+2. On the same branch, set the new version without a tag::
 
-GitHub Actions will run the full test matrix on the tag. To publish to PyPI,
-run::
+    $ uv run bumpversion patch --no-tag  # possible: major / minor / patch
 
+   ``bumpversion`` rewrites ``.bumpversion.cfg`` and removes its comment.
+   Restore the comment before you push, so that the commit changes only the
+   version line in that file.
+3. Merge the pull request and wait for the CI run on ``main`` to pass.
+4. Tag the merge commit and push the tag. A tag made on the branch points at
+   the wrong commit after a squash or rebase merge::
+
+    $ git switch main && git pull
+    $ git tag -a v0.3.1 -m v0.3.1
+    $ git push origin v0.3.1
+
+5. Publish to PyPI with an API token. PyPI rejects a username and password
+   with ``403 Username/Password authentication is no longer supported``.
+   Create a token at https://pypi.org/manage/account/token/ with the scope
+   "Project: django-location-api", then run::
+
+    $ read -s UV_PUBLISH_TOKEN && export UV_PUBLISH_TOKEN
     $ uv run invoke release
+
+   ``read -s`` takes the token without showing it and keeps it out of the
+   shell history. ``invoke release`` cleans ``dist/``, builds the package and
+   runs ``uv publish``. A version number on PyPI cannot be used again.
