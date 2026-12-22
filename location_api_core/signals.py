@@ -31,11 +31,9 @@ END
 $$ LANGUAGE plpgsql;
 """
 
-BACKFILL_SQL_TEMPLATE = (
-    "UPDATE {table} SET search_vector = "
-    f"{TSVECTOR_EXPR.format(name='name', attrs='attributes')} "
-    "WHERE search_vector IS NULL;"
-)
+# Formatted once only: the result holds a literal ``'{}'::jsonb``, so it must
+# not pass through a second ``str.format``.
+BACKFILL_EXPR = TSVECTOR_EXPR.format(name="name", attrs="attributes")
 
 
 def _concrete_location_models():
@@ -64,6 +62,13 @@ def install_search_triggers(sender, app_config=None, using=None, **kwargs):
         for model in _concrete_location_models():
             raw_table = db_table_name(model)
             table = quote(raw_table)
+
+            # A consumer migration that adds the column may not be applied yet,
+            # or may be reversed; the trigger function needs the column.
+            columns = connection.introspection.get_table_description(cur, raw_table)
+            if "search_vector" not in {column.name for column in columns}:
+                continue
+
             ins_trg = quote(f"{raw_table}_search_vector_ins_trg")
             upd_trg = quote(f"{raw_table}_search_vector_upd_trg")
 
@@ -92,4 +97,4 @@ def install_search_triggers(sender, app_config=None, using=None, **kwargs):
             # Skip the full table scan on warm DBs (no NULL rows → no-op).
             cur.execute(f"SELECT EXISTS(SELECT 1 FROM {table} WHERE search_vector IS NULL);")
             if cur.fetchone()[0]:
-                cur.execute(BACKFILL_SQL_TEMPLATE.format(table=table))
+                cur.execute(f"UPDATE {table} SET search_vector = {BACKFILL_EXPR} WHERE search_vector IS NULL;")
