@@ -64,6 +64,8 @@ uv run invoke build
 uv run invoke release
 ```
 
+The full release procedure is in the "Deploying" section of `CONTRIBUTING.rst`. `uv publish` needs a PyPI API token in `UV_PUBLISH_TOKEN`; PyPI rejects a username and password with a 403 response. Keep the token out of the conversation: the maintainer runs the publish step in their own terminal.
+
 ### Documentation
 ```bash
 # Generate and open docs
