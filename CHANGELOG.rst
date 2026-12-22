@@ -20,9 +20,13 @@ Fixed
   ``IndexError: Replacement index 0 out of range`` when a table had rows with
   a NULL ``search_vector``, so ``migrate`` exited non-zero and the rows stayed
   NULL. The backfill SQL is now built with one formatting pass.
-- **Tables without the column**: the handler skips a concrete location table
-  that has no ``search_vector`` column (consumer migration not applied yet, or
-  reversed). Before, it raised ``column "search_vector" does not exist``.
+- **Tables without the column**: when a concrete location table has no
+  ``search_vector`` column (consumer migration not applied yet, or reversed),
+  the handler removes its ``search_vector`` triggers and installs none. Before,
+  it raised ``column "search_vector" does not exist``, and after a reverse
+  migration the triggers stayed and every INSERT failed.
+- **Tables that do not exist**: the handler skips a concrete location model
+  whose table no migration has created yet.
 
 [0.3.0] - 2026-06-20
 ====================
