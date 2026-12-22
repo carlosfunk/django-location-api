@@ -31,11 +31,9 @@ END
 $$ LANGUAGE plpgsql;
 """
 
-BACKFILL_SQL_TEMPLATE = (
-    "UPDATE {table} SET search_vector = "
-    f"{TSVECTOR_EXPR.format(name='name', attrs='attributes')} "
-    "WHERE search_vector IS NULL;"
-)
+# Formatted once only: the result holds a literal ``'{}'::jsonb``, so it must
+# not pass through a second ``str.format``.
+BACKFILL_EXPR = TSVECTOR_EXPR.format(name="name", attrs="attributes")
 
 
 def _concrete_location_models():
@@ -64,6 +62,19 @@ def install_search_triggers(sender, app_config=None, using=None, **kwargs):
         for model in _concrete_location_models():
             raw_table = db_table_name(model)
             table = quote(raw_table)
+
+            # ``to_regclass`` gives NULL for a table that no migration has created yet.
+            cur.execute(
+                "SELECT t.oid IS NOT NULL, EXISTS("
+                "SELECT 1 FROM pg_attribute a WHERE a.attrelid = t.oid "
+                "AND a.attname = 'search_vector' AND NOT a.attisdropped) "
+                "FROM (SELECT to_regclass(%s) AS oid) t;",
+                [table],
+            )
+            table_exists, has_search_vector = cur.fetchone()
+            if not table_exists:
+                continue
+
             ins_trg = quote(f"{raw_table}_search_vector_ins_trg")
             upd_trg = quote(f"{raw_table}_search_vector_upd_trg")
 
@@ -71,6 +82,12 @@ def install_search_triggers(sender, app_config=None, using=None, **kwargs):
             cur.execute(f"DROP TRIGGER IF EXISTS {upd_trg} ON {table};")
             # Drop the pre-split trigger name from earlier package versions.
             cur.execute(f'DROP TRIGGER IF EXISTS "{raw_table}_search_vector_trg" ON {table};')
+
+            # The trigger function writes ``NEW.search_vector``. A table without the
+            # column (consumer migration not applied yet, or reversed) must have no
+            # trigger, or every INSERT on it fails.
+            if not has_search_vector:
+                continue
 
             cur.execute(
                 f"CREATE TRIGGER {ins_trg} "
@@ -92,4 +109,4 @@ def install_search_triggers(sender, app_config=None, using=None, **kwargs):
             # Skip the full table scan on warm DBs (no NULL rows → no-op).
             cur.execute(f"SELECT EXISTS(SELECT 1 FROM {table} WHERE search_vector IS NULL);")
             if cur.fetchone()[0]:
-                cur.execute(BACKFILL_SQL_TEMPLATE.format(table=table))
+                cur.execute(f"UPDATE {table} SET search_vector = {BACKFILL_EXPR} WHERE search_vector IS NULL;")

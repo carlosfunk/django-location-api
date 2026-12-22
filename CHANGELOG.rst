@@ -10,6 +10,24 @@ This project uses a custom versioning scheme in which the minor version number i
 
 Once v1.0.0 is released, the versioning scheme will adhere to `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
+[0.3.1] - 2026-12-22
+====================
+
+Fixed
+-----
+
+- **search_vector backfill**: the ``post_migrate`` handler raised
+  ``IndexError: Replacement index 0 out of range`` when a table had rows with
+  a NULL ``search_vector``, so ``migrate`` exited non-zero and the rows stayed
+  NULL. The backfill SQL is now built with one formatting pass.
+- **Tables without the column**: when a concrete location table has no
+  ``search_vector`` column (consumer migration not applied yet, or reversed),
+  the handler removes its ``search_vector`` triggers and installs none. Before,
+  it raised ``column "search_vector" does not exist``, and after a reverse
+  migration the triggers stayed and every INSERT failed.
+- **Tables that do not exist**: the handler skips a concrete location model
+  whose table no migration has created yet.
+
 [0.3.0] - 2026-06-20
 ====================
 
