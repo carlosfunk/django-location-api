@@ -10,8 +10,8 @@ This project uses a custom versioning scheme in which the minor version number i
 
 Once v1.0.0 is released, the versioning scheme will adhere to `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
-[Unreleased]
-============
+[0.3.1] - 2026-12-22
+====================
 
 Fixed
 -----
