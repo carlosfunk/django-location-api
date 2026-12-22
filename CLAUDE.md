@@ -132,3 +132,8 @@ The package provides these main endpoints:
   - `tests/test_location_api_core/` - Tests for abstract base models and managers
   - `tests/test_location_api/` - Tests for concrete Location model, views, and serializers
 - Run tests using docker compose run --rm django python ./runtests.py
+
+## Git Commits
+
+- Commit with the GitHub `noreply` address `907689+carlosfunk@users.noreply.github.com`. The repo-local `user.email` holds this address; set it again in a new clone.
+- GitHub rejects a push that contains another address with `push declined due to email privacy restrictions`, because the account blocks pushes that expose a private email.
