@@ -1,6 +1,6 @@
 [project]
 name = "django-location-api"
-version = "0.3.0"
+version = "0.3.1"
 description = "Django package for location services"
 authors = [{ name = "Carl Robben", email = "carl@successmonkey.co.nz" }]
 requires-python = ">=3.9,<4"
