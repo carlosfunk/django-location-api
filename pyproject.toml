@@ -36,9 +36,8 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/carlosfunk/django-location-api"
 
-[tool.uv]
-package = true
-dev-dependencies = [
+[dependency-groups]
+dev = [
     "bumpversion",
     "coverage",
     "invoke",
@@ -49,6 +48,9 @@ dev-dependencies = [
     "django-environ>=0.6.0",
     "psycopg2-binary",
 ]
+
+[tool.uv]
+package = true
 
 [tool.hatch.build.targets.sdist]
 include = [
