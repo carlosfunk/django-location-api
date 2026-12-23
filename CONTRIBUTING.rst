@@ -156,6 +156,10 @@ A reminder for the maintainers on how to release a version.
    when the tag is not ``v`` plus the ``version`` in ``pyproject.toml``. It
    builds the package and publishes it to PyPI with trusted publishing, so the
    repository holds no token. A version number on PyPI cannot be used again.
+   After the upload to PyPI, the workflow creates the GitHub release for the
+   tag. The release notes are the ``CHANGELOG.rst`` section for the version.
+   The release files are the sdist and the wheel. The workflow fails when
+   ``CHANGELOG.rst`` has no section for the version.
 
    One-time setup: add a trusted publisher of type GitHub Actions at
    https://pypi.org/manage/project/django-location-api/settings/publishing/
