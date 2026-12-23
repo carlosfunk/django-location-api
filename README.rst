@@ -14,7 +14,7 @@ Django Location API
         :target: https://pypi.python.org/pypi/django-location-api
         :alt: Python Versions
 
-.. image:: https://img.shields.io/badge/django-4.2%20%7C%205.1%20%7C%205.2-44B78B.svg
+.. image:: https://img.shields.io/badge/django-4.2%20%7C%205.1%20%7C%205.2%20%7C%206.0-44B78B.svg
         :target: https://www.djangoproject.com/
         :alt: Django Versions
 
@@ -39,8 +39,8 @@ Features
 Requirements
 ------------
 
-* Python 3.9+ (CI tests 3.9 to 3.13)
-* Django 4.2+ (CI tests 4.2, 5.1 and 5.2)
+* Python 3.9+ (CI tests 3.9 to 3.14)
+* Django 4.2+ (CI tests 4.2, 5.1, 5.2 and 6.0)
 * PostgreSQL with PostGIS extension
 * Django REST Framework
 * django-rest-framework-gis
@@ -193,6 +193,9 @@ Version 0.3.0 adds PostgreSQL full-text search to ``AbstractBaseLocation``.
 ``location_api`` includes the migration for the column and the index. If you
 use your own Location model, run ``makemigrations`` and then ``migrate`` after
 the upgrade to add the column and the index to your table.
+
+With Django 6.0, add ``"django.contrib.postgres"`` to ``INSTALLED_APPS``.
+Without it, the system check ``postgres.E005`` fails for ``search_vector``.
 
 The search endpoint reads the ``term`` query parameter:
 
