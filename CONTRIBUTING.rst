@@ -152,14 +152,19 @@ A reminder for the maintainers on how to release a version.
     $ git tag -a v0.3.1 -m v0.3.1
     $ git push origin v0.3.1
 
-5. Publish to PyPI with an API token. PyPI rejects a username and password
-   with ``403 Username/Password authentication is no longer supported``.
-   Create a token at https://pypi.org/manage/account/token/ with the scope
+5. The tag push starts ``.github/workflows/release.yml``. The workflow stops
+   when the tag is not ``v`` plus the ``version`` in ``pyproject.toml``. It
+   builds the package and publishes it to PyPI with trusted publishing, so the
+   repository holds no token. A version number on PyPI cannot be used again.
+
+   One-time setup: add a trusted publisher of type GitHub Actions at
+   https://pypi.org/manage/project/django-location-api/settings/publishing/
+   with owner ``carlosfunk``, repository ``django-location-api``, workflow
+   ``release.yml`` and environment ``pypi``.
+
+   Fallback when the workflow fails: create an API token at
+   https://pypi.org/manage/account/token/ with the scope
    "Project: django-location-api", then run::
 
     $ read -s UV_PUBLISH_TOKEN && export UV_PUBLISH_TOKEN
     $ uv run invoke release
-
-   ``read -s`` takes the token without showing it and keeps it out of the
-   shell history. ``invoke release`` cleans ``dist/``, builds the package and
-   runs ``uv publish``. A version number on PyPI cannot be used again.
