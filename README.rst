@@ -31,15 +31,16 @@ Features
 
 * **Dual-app architecture**: Choose between abstract base models or concrete implementations
 * **PostGIS integration**: Full GIS support for location data
-* **Pluggable models**: Use your own Location model while leveraging our views and serializers
+* **Pluggable models**: Use your own Location model with the views and serializers of the package
+* **Full-text search**: A PostgreSQL ``search_vector`` column with a GIN index, kept current by triggers
 * **REST API**: Complete API endpoints with Django REST Framework
 * **Admin integration**: Ready-to-use Django admin interfaces
 
 Requirements
 ------------
 
-* Python 3.9+
-* Django 4.2+
+* Python 3.9+ (CI tests 3.9 to 3.13)
+* Django 4.2+ (CI tests 4.2, 5.1 and 5.2)
 * PostgreSQL with PostGIS extension
 * Django REST Framework
 * django-rest-framework-gis
@@ -89,6 +90,10 @@ Configure the API to use your model in ``settings.py``::
 
     LOCATION_API_LOCATION_MODEL = "your_app.YourLocationModel"
 
+The value has the form ``"app_label.ModelName"``. The views and the serializer
+of ``location_api`` read this setting to find the Location model. The default
+is ``"location_api.Location"``.
+
 Option 2: Using Concrete Models (Quick Start)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -122,9 +127,11 @@ Quick Start
 
 3. Include the location_api URL conf in your project urls.py::
 
-    path("api/", include("location_api.urls")),
     path("api/location/", include("location_api.urls.search")),
+    path("api/", include("location_api.urls")),
 
+   Put the ``search`` line first. In the other order, the detail route
+   ``/api/location/{id}/`` matches ``/api/location/search/``.
 
 4. (Optional) If using abstract models, configure your custom model::
 
@@ -147,7 +154,7 @@ API Usage Examples
 
 Creating a location via API::
 
-    POST /api/locations/
+    POST /api/location/
     {
         "name": "Central Park",
         "point": {
@@ -155,7 +162,6 @@ Creating a location via API::
             "coordinates": [-73.965355, 40.782865]
         },
         "country_code": "US",
-        "supplier": 1,
         "attributes": {
             "type": "park",
             "area": "843 acres"
@@ -164,11 +170,38 @@ Creating a location via API::
 
 Searching locations::
 
-    GET /locations/search/?term=park
+    GET /api/location/search/?term=park
 
 Geographic queries (bounding box)::
 
-    GET /api/locations/?in_bbox=-74.0,40.7,-73.9,40.8
+    GET /api/location/?in_bbox=-74.0,40.7,-73.9,40.8
+
+Full-Text Search
+----------------
+
+Version 0.3.0 adds PostgreSQL full-text search to ``AbstractBaseLocation``.
+
+* ``search_vector`` is a ``SearchVectorField`` column with a GIN index.
+* The vector holds ``name`` with weight A. It holds the string values and the
+  numeric values of ``attributes`` with weight B.
+* ``location_api_core`` connects a ``post_migrate`` handler. On each
+  ``migrate``, the handler installs an INSERT trigger and an UPDATE trigger on
+  the table of each concrete ``AbstractBaseLocation`` subclass. The triggers
+  write ``search_vector`` when ``name`` or ``attributes`` changes.
+* The handler also fills ``search_vector`` for existing rows where it is NULL.
+
+``location_api`` includes the migration for the column and the index. If you
+use your own Location model, run ``makemigrations`` and then ``migrate`` after
+the upgrade to add the column and the index to your table.
+
+The search endpoint reads the ``term`` query parameter:
+
+* A request without ``term`` gets a 400 response.
+* The view splits ``term`` on whitespace. A location matches when each word
+  matches ``search_vector`` or is part of the supplier name.
+* The view orders the results by rank, then by name, and returns at most 50.
+* Each result has a ``label`` (the string form of the location) and a ``value``
+  (``"{id}-{slug}"``).
 
 Models
 ------
@@ -182,6 +215,7 @@ Models
     * ``created/modified`` - Timestamps
     * ``attributes`` - JSON field for additional data
     * ``archived`` - Soft delete flag
+    * ``search_vector`` - Full-text search vector, written by database triggers
     * ``supplier`` - Foreign key to Supplier
 
 **Supplier**
@@ -208,7 +242,7 @@ suite requires PostGIS, which is easiest to get via Docker)::
 
     uv sync
 
-Run the test suite (45 tests, all under Docker)::
+Run the test suite under Docker::
 
     docker compose run --rm django python ./runtests.py
 
@@ -230,6 +264,21 @@ Format and lint::
 Create / update migrations for the concrete ``location_api`` app::
 
     docker compose run --rm django python examples/basic/manage.py makemigrations location_api
+
+See `CONTRIBUTING.rst`_ for the contribution and release steps.
+See `CHANGELOG.rst`_ for the changes in each version.
+
+.. _`CONTRIBUTING.rst`: https://github.com/carlosfunk/django-location-api/blob/main/CONTRIBUTING.rst
+.. _`CHANGELOG.rst`: https://github.com/carlosfunk/django-location-api/blob/main/CHANGELOG.rst
+
+Used by
+-------
+
+* `Gassy <https://www.gassy.co.nz/>`_ is a fuel price comparison site for New
+  Zealand. It uses ``location_api_core`` with its own ``Location`` model (the
+  abstract-model option).
+* `Geo EV <https://geoev.nz/>`_ is an EV charger map for New Zealand. It uses
+  this package.
 
 Credits
 -------
