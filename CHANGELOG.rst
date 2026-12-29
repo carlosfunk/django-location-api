@@ -37,6 +37,12 @@ Fixed
 - **Supplier.objects.identify() and bad aliases**: a ``SupplierAlias`` whose
   ``regex`` is not a valid regular expression raised ``re.error``. The method
   now skips that alias.
+- **docker compose**: ``docker-compose.yml`` and CI use the image
+  ``postgis/postgis:17-3.5``. The ``latest`` image is PostgreSQL 18, which
+  exits when a volume is at ``/var/lib/postgresql/data``.
+- **docker-entrypoint.sh**: the script runs ``exec "$@"``, so a quoted
+  argument with a space stays one argument.
+
 Added
 -----
 

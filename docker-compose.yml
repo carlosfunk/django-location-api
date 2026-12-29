@@ -19,7 +19,7 @@ x-django-common: &django-common
 
 services:
   postgres:
-    image: postgis/postgis
+    image: postgis/postgis:17-3.5
     platform: linux/amd64
     volumes:
       - .:/app
