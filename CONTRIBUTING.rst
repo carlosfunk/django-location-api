@@ -72,10 +72,12 @@ Set up ``django-location-api`` for local development with these steps.
 
    Make your changes on this branch.
 
-#. After your changes, run the formatter, the linter and the tests::
+#. After your changes, run the formatter, the linter, the type checker and
+   the tests::
 
     $ uv run invoke format
     $ uv run invoke lint
+    $ uv run invoke typecheck
     $ uv run python ./runtests.py
 
    The tests need PostgreSQL with the PostGIS extension. To run the tests in
@@ -103,9 +105,15 @@ is in ``pyproject.toml`` under ``[tool.ruff]``.
 * Check the format and the lint rules with ``uv run invoke format --check``
   and ``uv run invoke lint``.
 
-CI runs both checks on each pull request.
+This project uses `ty`_ to check the types. The configuration is in
+``pyproject.toml`` under ``[tool.ty]``.
+
+* Check the types with ``uv run invoke typecheck``.
+
+CI runs these checks on each pull request.
 
 .. _ruff: https://docs.astral.sh/ruff/
+.. _ty: https://docs.astral.sh/ty/
 
 Pull Request Guidelines
 -----------------------

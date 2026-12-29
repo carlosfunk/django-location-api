@@ -89,7 +89,8 @@ class AbstractBaseLocation(models.Model):
         ]
 
     def get_absolute_url(self):
-        return reverse("location-detail", kwargs={"pk": self.id})
+        # Django adds `id` at run time. The Django stubs declare it only through the mypy plugin.
+        return reverse("location-detail", kwargs={"pk": self.id})  # ty: ignore[missing-attribute]
 
     def save(self, *args, **kwargs):
         slug_parts = []

@@ -73,7 +73,7 @@ class LocationSerializerTests(TestCase):
         # Patch it into the tests module
         import tests
 
-        tests.CustomLocationModel = CustomLocationModel
+        tests.CustomLocationModel = CustomLocationModel  # ty: ignore[missing-attribute]
 
         # This would normally work with a real custom model in settings
         # For this test, we'll just verify the function tries to load it

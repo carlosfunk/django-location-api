@@ -58,6 +58,14 @@ def lint(c):
 
 
 @task
+def typecheck(c):
+    """
+    Check types with ty
+    """
+    _run(c, "ty check")
+
+
+@task
 def test(c):
     """
     Run tests
