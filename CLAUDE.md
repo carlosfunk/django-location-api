@@ -83,9 +83,11 @@ The package supports flexible model configuration:
 ```python
 # settings.py
 INSTALLED_APPS = [
+    "django.contrib.gis",
+    "django.contrib.postgres",  # Django 6 stops with `postgres.E005` without it
     "rest_framework",
     "rest_framework_gis",
-    "location_api_core",  # Core abstract models only
+    "location_api_core",  # `AbstractBaseLocation`, `Supplier`, `SupplierAlias`
     "your_app",
 ]
 
@@ -102,10 +104,12 @@ class YourLocationModel(AbstractBaseLocation):
 ```python
 # settings.py
 INSTALLED_APPS = [
+    "django.contrib.gis",
+    "django.contrib.postgres",  # Django 6 stops with `postgres.E005` without it
     "rest_framework",
-    "rest_framework_gis", 
+    "rest_framework_gis",
     "location_api_core",
-    "location_api",  # Includes concrete Location model
+    "location_api",  # The concrete `Location` model, the views and the URLconfs
 ]
 ```
 
