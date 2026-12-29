@@ -22,6 +22,7 @@ Added
 - **Django 6.1 and the newest DRF packages**: CI tests Django 6.1 with Python
   3.12 to 3.14. Three more CI rows install the newest ``djangorestframework``,
   ``djangorestframework-gis`` and ``django-filter``.
+- **Python 3.15**: CI tests Python 3.15 with Django 5.2, 6.0 and 6.1.
 - **Django 6.0 setup**: Django 6.0 needs ``"django.contrib.postgres"`` in
   ``INSTALLED_APPS``. Without it, the system check ``postgres.E005`` fails for
   the ``search_vector`` field.
