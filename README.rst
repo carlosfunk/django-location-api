@@ -332,6 +332,8 @@ Links
 
 * `examples/`_ has two Django projects that run in Docker Compose: one with
   the concrete model and one with a custom model.
+* `docs/installation.rst`_ has the requirements and the installation from
+  source.
 * `docs/usage.rst`_ lists the model fields and describes the triggers of the
   full-text search.
 * `CHANGELOG.rst`_ lists the changes in each version.
@@ -343,6 +345,7 @@ Links
 
 .. _`examples/`: https://github.com/carlosfunk/django-location-api/tree/main/examples
 .. _`custom example`: https://github.com/carlosfunk/django-location-api/tree/main/examples/custom
+.. _`docs/installation.rst`: https://github.com/carlosfunk/django-location-api/blob/main/docs/installation.rst
 .. _`docs/usage.rst`: https://github.com/carlosfunk/django-location-api/blob/main/docs/usage.rst
 .. _`CHANGELOG.rst`: https://github.com/carlosfunk/django-location-api/blob/main/CHANGELOG.rst
 .. _`CONTRIBUTING.rst`: https://github.com/carlosfunk/django-location-api/blob/main/CONTRIBUTING.rst

@@ -27,6 +27,13 @@ Added
   ``INSTALLED_APPS``. Without it, the system check ``postgres.E005`` fails for
   the ``search_vector`` field.
 
+Removed
+-------
+
+- **Sphinx build**: the ``docs`` and ``clean-docs`` tasks, ``docs/conf.py``
+  and the ``sphinx`` development dependency are gone. No site publishes the
+  docs. GitHub renders ``docs/installation.rst`` and ``docs/usage.rst``.
+
 Fixed
 -----
 

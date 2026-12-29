@@ -47,7 +47,6 @@ dev = [
     "coverage",
     "invoke",
     "ruff",
-    "sphinx>=5.3.0",
     "faker>=18.4.0,<19",
     "factory-boy>=3.2.1,<4",
     "django-environ>=0.6.0",
@@ -77,7 +76,7 @@ build-backend = "hatchling.build"
 [tool.ruff]
 line-length = 120
 target-version = "py39"
-extend-exclude = ["*/migrations/*", "docs/conf.py"]
+extend-exclude = ["*/migrations/*"]
 # Each example project is an import root, so `ruff` sorts its modules as first-party.
 src = [".", "examples/basic", "examples/custom"]
 
