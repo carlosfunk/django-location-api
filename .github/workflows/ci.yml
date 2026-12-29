@@ -54,6 +54,23 @@ jobs:
           - { python: "3.11", django: "5.2" }
           - { python: "3.12", django: "5.2" }
           - { python: "3.13", django: "5.2" }
+          - { python: "3.14", django: "5.2" }
+          # Django 6.0
+          - { python: "3.12", django: "6.0" }
+          - { python: "3.13", django: "6.0" }
+          - { python: "3.14", django: "6.0" }
+          # Django 6.1
+          - { python: "3.12", django: "6.1" }
+          - { python: "3.13", django: "6.1" }
+          - { python: "3.14", django: "6.1" }
+          # Python 3.15
+          - { python: "3.15", django: "5.2" }
+          - { python: "3.15", django: "6.0" }
+          - { python: "3.15", django: "6.1" }
+          # `uv.lock` holds old DRF packages. These rows test the newest ones.
+          - { python: "3.9",  django: "4.2", drf: "latest" }
+          - { python: "3.13", django: "5.2", drf: "latest" }
+          - { python: "3.14", django: "6.1", drf: "latest" }
 
     services:
       postgres:
@@ -86,6 +103,9 @@ jobs:
         run: |
           uv sync
           uv pip install "django~=${{ matrix.django }}.0"
+      - name: Install the newest DRF packages
+        if: matrix.drf == 'latest'
+        run: uv pip install --upgrade djangorestframework djangorestframework-gis django-filter "django~=${{ matrix.django }}.0"
       - name: Run tests
         env:
           DATABASE_URL: "postgres://${{ env.POSTGRES_USER }}:${{ env.POSTGRES_PASSWORD }}@localhost:5432/${{ env.POSTGRES_DB }}"
