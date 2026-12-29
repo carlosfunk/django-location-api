@@ -14,28 +14,46 @@ Django Location API
         :target: https://github.com/carlosfunk/django-location-api/blob/main/LICENSE
         :alt: License
 
-``django-location-api`` gives a Django project on PostgreSQL with PostGIS a
-``Location`` model and a GeoJSON REST API with bounding-box filters and
-full-text search. It is for developers who store named points on a map.
+``django-location-api`` adds a ``Location`` model and a GeoJSON REST API to a
+Django project. The API filters locations by a bounding box and finds them
+with full-text search.
+
+The package is for developers who store named points on a map, such as fuel
+stations or EV chargers. It needs Python 3.9 or later, Django 4.2 or later and
+PostgreSQL with PostGIS. It does not work on other databases.
+
+Installation
+------------
 
 .. code-block:: bash
 
     pip install django-location-api psycopg2-binary
 
-The package does not install a PostgreSQL driver. The example below uses
-``psycopg2-binary``. See `Prerequisites`_ for the system libraries.
+``psycopg2-binary`` is the PostgreSQL driver. The package installs no driver.
+GeoDjango needs the GDAL, GEOS and PROJ libraries. See `Requirements`_.
 
-Example
--------
+Quick start
+-----------
 
-1. Add the apps and a PostGIS database to ``settings.py``:
+1. Create a project and start a PostGIS database:
+
+   .. code-block:: bash
+
+       django-admin startproject mysite .
+       docker run -d --name location-api-db -p 5432:5432 \
+         -e POSTGRES_DB=location_api -e POSTGRES_USER=location_api \
+         -e POSTGRES_PASSWORD=location_api postgis/postgis
+
+   The image creates the PostGIS extension in the database.
+
+2. Add these lines at the end of ``mysite/settings.py``. They add six apps to
+   the ``INSTALLED_APPS`` list of ``startproject`` and replace ``DATABASES``.
 
    .. code-block:: python
 
-       INSTALLED_APPS = [
-           "django.contrib.auth",
-           "django.contrib.contenttypes",
+       INSTALLED_APPS += [
            "django.contrib.gis",
+           "django.contrib.postgres",
            "rest_framework",
            "rest_framework_gis",
            "location_api_core",
@@ -52,43 +70,51 @@ Example
            }
        }
 
-2. Add the URL conf to ``urls.py``. Put the ``search`` line first. In the
-   other order, the detail route ``/api/location/{id}/`` matches
-   ``/api/location/search/`` and the search request gets a 404 response.
+3. In ``mysite/urls.py``, add ``include`` to the import and add the two
+   ``path`` lines for the API to ``urlpatterns``. Keep the ``admin`` line.
 
    .. code-block:: python
 
+       from django.contrib import admin
        from django.urls import include, path
 
        urlpatterns = [
+           path("admin/", admin.site.urls),
            path("api/location/", include("location_api.urls.search")),
            path("api/", include("location_api.urls")),
        ]
 
-3. Create the tables and start the server:
+   Put the ``search`` line first. In the other order, the detail route
+   ``/api/location/{id}/`` matches ``/api/location/search/`` and the search
+   request gets a 404 response.
+
+   **Anonymous clients can create, change and delete locations by default.**
+   See `Permissions`_ before you deploy.
+
+4. Create the tables and start the server:
 
    .. code-block:: bash
 
        python manage.py migrate
        python manage.py runserver
 
-   The output of ``migrate`` ends with these lines. The earlier lines are
-   omitted.
+   The output of ``migrate`` includes the line
+   ``Applying location_api.0003_location_search_vector... OK``.
 
-   .. code-block:: text
+   Leave the server running. Run the next commands in a second terminal.
 
-       Applying location_api_core.0001_initial... OK
-       Applying location_api.0001_initial... OK
-       Applying location_api.0002_location_archived... OK
-       Applying location_api.0003_location_search_vector... OK
-
-4. Create a location. ``coordinates`` holds the longitude, then the latitude.
+5. Create a location. ``coordinates`` holds the longitude, then the latitude.
 
    .. code-block:: bash
 
        curl -s -X POST http://localhost:8000/api/location/ \
          -H "Content-Type: application/json" \
-         -d '{"name": "Central Park", "point": {"type": "Point", "coordinates": [-73.965355, 40.782865]}, "country_code": "US", "attributes": {"type": "park", "area": "843 acres"}}' \
+         -d '{
+               "name": "Central Park",
+               "point": {"type": "Point", "coordinates": [-73.965355, 40.782865]},
+               "country_code": "US",
+               "attributes": {"type": "park", "area": "843 acres"}
+             }' \
          | python -m json.tool
 
    The response has the status 201:
@@ -118,7 +144,10 @@ Example
            }
        }
 
-5. Search by a word of the name or of an attribute value:
+   A supplier is the brand or the operator of a location, for example a fuel
+   brand or a charging network. This location has no supplier.
+
+6. Search for a whole word of the name or of an attribute value:
 
    .. code-block:: bash
 
@@ -128,7 +157,7 @@ Example
 
        [{"label":"Central Park","value":"1-central-park"}]
 
-6. List the locations in a bounding box. The order of the values is
+7. List the locations in a bounding box. The order of the values is
    ``min_lon,min_lat,max_lon,max_lat``.
 
    .. code-block:: bash
@@ -136,190 +165,140 @@ Example
        curl -s "http://localhost:8000/api/location/?in_bbox=-74.0,40.7,-73.9,40.8" \
          | python -m json.tool
 
-   .. code-block:: json
+   The response is a ``FeatureCollection``. Its one feature is the ``Feature``
+   of step 5. The text below is a shortened form of the response.
+
+   .. code-block:: text
 
        {
            "type": "FeatureCollection",
            "features": [
-               {
-                   "id": 1,
-                   "type": "Feature",
-                   "geometry": {
-                       "type": "Point",
-                       "coordinates": [
-                           -73.965355,
-                           40.782865
-                       ]
-                   },
-                   "properties": {
-                       "country_code": "US",
-                       "gisprecision": "",
-                       "url": "http://localhost:8000/api/location/1/",
-                       "name": "Central Park",
-                       "supplier": null,
-                       "attributes": {
-                           "area": "843 acres",
-                           "type": "park"
-                       }
-                   }
-               }
+               {"id": 1, "type": "Feature", ...}
            ]
        }
 
-   A box that does not contain the point, such as ``in_bbox=0,0,1,1``, returns
-   ``{"type":"FeatureCollection","features":[]}``.
-
 The commands and the responses above come from a run on Python 3.13.11,
-Django 4.2.6, Django REST Framework 3.14.0, PostgreSQL 18.7 and PostGIS 3.7.0.
+Django 6.1.4, Django REST Framework (DRF) 3.18.3, PostgreSQL 18.7 and
+PostGIS 3.7.0.
 
-Compatibility
--------------
+Permissions
+-----------
 
-.. list-table::
-   :header-rows: 1
+**Anonymous clients can create, change and delete locations by default.** The
+views set no ``permission_classes``, so the ``DEFAULT_PERMISSION_CLASSES``
+setting of DRF applies. Its default is ``AllowAny``.
 
-   * - Component
-     - Tested in CI
-     - Minimum declared
-   * - Python
-     - 3.9, 3.10, 3.11, 3.12, 3.13
-     - 3.9 (``requires-python = ">=3.9,<4"``)
-   * - Django
-     - 4.2, 5.1, 5.2
-     - 4.2 (``django>=4.2``)
-   * - Django REST Framework
-     - 3.14.0 (the version in ``uv.lock``)
-     - 3.13.0 (``djangorestframework>=3.13.0``)
-   * - djangorestframework-gis
-     - 1.0 (the version in ``uv.lock``)
-     - 0.18 (``djangorestframework-gis>=0.18``)
-   * - django-filter
-     - 24.3 (the version in ``uv.lock``)
-     - 21.1 (``django-filter>=21.1``)
-   * - PostgreSQL
-     - The ``postgis/postgis`` image without a tag
-     - None declared
-   * - PostGIS
-     - The ``postgis/postgis`` image without a tag
-     - None declared
+To make the API read-only for anonymous clients, add this to ``settings.py``:
 
-CI runs Django 4.2 on Python 3.9 to 3.12. It runs Django 5.1 and 5.2 on
-Python 3.10 to 3.13. The ``postgis/postgis`` image used for the example above
-holds PostgreSQL 18.7 and PostGIS 3.7.0.
+.. code-block:: python
 
-Prerequisites
--------------
+    REST_FRAMEWORK = {
+        "DEFAULT_PERMISSION_CLASSES": [
+            "rest_framework.permissions.IsAuthenticatedOrReadOnly",
+        ],
+    }
+
+With this setting, an anonymous POST or DELETE gets a 403 response and GET
+requests work as before. The setting applies to each DRF view of the project.
+
+Requirements
+------------
+
+=======================  ===========================  =============
+Component                Tested in CI                 Minimum
+=======================  ===========================  =============
+Python                   3.9 to 3.13                  3.9
+Django                   4.2, 5.1, 5.2                4.2
+Django REST Framework    3.14.0                       3.13.0
+djangorestframework-gis  1.0                          0.18
+django-filter            24.3                         21.1
+PostgreSQL with PostGIS  ``postgis/postgis``, no tag  None declared
+=======================  ===========================  =============
+
+``uv.lock`` sets the tested versions of the three DRF-related packages. CI
+runs Django 4.2 on Python 3.9 to 3.12, and Django 5.1 and 5.2 on Python 3.10
+to 3.13. CI does not run Django 6. Django 6.1 stops with the error
+``postgres.E005`` when ``django.contrib.postgres`` is not in ``INSTALLED_APPS``.
+
+System requirements:
 
 * A PostgreSQL database with the PostGIS extension.
-* The GDAL, GEOS and PROJ system libraries. GeoDjango loads them. On Debian,
-  the packages ``binutils``, ``libproj-dev`` and ``gdal-bin`` install them.
-* A PostgreSQL driver for Django, for example ``psycopg2-binary``.
-* ``pip`` installs the Python requirements: ``django``,
-  ``djangorestframework``, ``djangorestframework-gis`` and ``django-filter``.
+* The GDAL, GEOS and PROJ libraries. GeoDjango loads them. On Debian, the
+  packages ``binutils``, ``libproj-dev`` and ``gdal-bin`` install them.
 
 Endpoints
 ---------
 
-The paths below use the URL conf of the example.
+The paths below use the URLconf of the quick start.
 
 .. list-table::
    :header-rows: 1
 
-   * - Path
-     - Methods
-     - Default permission
-     - Returns
-   * - ``/api/``
-     - GET
-     - ``AllowAny``
-     - The API root of the DRF router: a JSON object with the URL of the
-       location list.
-   * - ``/api/location/``
-     - GET, POST
-     - ``AllowAny``
-     - GET returns a GeoJSON ``FeatureCollection`` of the locations that are
-       not archived. POST creates a location and returns it as a GeoJSON
-       ``Feature`` with the status 201.
-   * - ``/api/location/{id}/``
-     - GET, PUT, PATCH, DELETE
-     - ``AllowAny``
-     - One location as a GeoJSON ``Feature``. DELETE deletes the row and
-       returns the status 204.
-   * - ``/api/location/search/``
-     - GET
-     - ``AllowAny``
+   * - Request
+     - Response
+   * - ``GET /api/``
+     - A JSON object with the URL of the location list.
+   * - ``GET /api/location/``
+     - A GeoJSON ``FeatureCollection`` of the locations that are not archived.
+   * - ``POST /api/location/``
+     - The status 201 and the new location as a GeoJSON ``Feature``.
+   * - ``GET``, ``PUT``, ``PATCH /api/location/{id}/``
+     - One location as a GeoJSON ``Feature``.
+   * - ``DELETE /api/location/{id}/``
+     - The status 204. The request deletes the row.
+   * - ``GET /api/location/search/?term=``
      - A JSON list of at most 50 objects with ``label`` and ``value``.
-
-Each view also answers HEAD and OPTIONS. The views set no
-``permission_classes``, so the ``DEFAULT_PERMISSION_CLASSES`` setting of Django
-REST Framework applies. Its default is ``AllowAny``.
 
 ``GET /api/location/`` reads two optional query parameters:
 
 * ``in_bbox=min_lon,min_lat,max_lon,max_lat``
 * ``in_gbbox=min_lat,min_lon,max_lat,max_lon``
 
+Both filter by a bounding box. Only the order of the values differs.
+
 ``GET /api/location/search/`` reads the ``term`` query parameter:
 
 * A request without ``term`` gets a 400 response.
-* The view splits ``term`` on whitespace. A location matches when each word
-  matches ``search_vector`` or is part of the supplier name.
-* The view orders the results by rank, then by name, and returns at most 50.
+* The view splits ``term`` on whitespace. A location matches when each word is
+  a whole word of the name or of an attribute value, or is part of the
+  supplier name.
+* The view orders the results by rank, then by name.
 * Each result has a ``label`` (the string form of the location) and a ``value``
   (``"{id}-{slug}"``).
 
-Limits and when not to use it
------------------------------
+Limitations
+-----------
 
-* **Anonymous clients can create, change and delete locations by default.**
-  To make the API read-only for anonymous clients, add this to
-  ``settings.py``:
-
-  .. code-block:: python
-
-      REST_FRAMEWORK = {
-          "DEFAULT_PERMISSION_CLASSES": [
-              "rest_framework.permissions.IsAuthenticatedOrReadOnly",
-          ],
-      }
-
-  With this setting, an anonymous POST or DELETE gets a 403 response and GET
-  requests work as before. The setting applies to each DRF view of the
-  project.
+* Anonymous clients can write by default. See `Permissions`_.
 * The package works only on PostgreSQL with PostGIS. It uses a PostGIS point
   column, a ``tsvector`` column, a GIN index and PL/pgSQL triggers.
 * The search matches whole words and ignores case. ``term=par`` does not find
-  "Central Park". The search has no prefix match and no stemming. Only the
-  supplier name matches on a part of a word.
+  "Central Park". The search has no prefix match and no stemming.
 * The search returns at most 50 results and has no parameter for more.
 * The package sets no pagination. ``GET /api/location/`` returns each matching
   location in one response unless the project sets DRF pagination.
-* The API does not write ``supplier``. The field is read-only in the
-  serializer. Set it in the Django admin or in Python code.
+* The API does not write ``supplier``. Set it in the Django admin or in
+  Python code.
 * The API has no endpoint to archive a location. DELETE deletes the row. Call
   ``location.archive()`` in Python code to hide a location and keep the row.
 * The package does not geocode. A client sends the coordinates.
-* The package has the classifier ``Development Status :: 3 - Alpha``. Read
+* The package is in alpha status (``Development Status :: 3 - Alpha``). Read
   `CHANGELOG.rst`_ before an upgrade.
 
-Use your own Location model
----------------------------
+Custom Location model
+---------------------
 
-The package has two Django apps:
+The package has two Django apps. ``location_api_core`` has the abstract model
+``AbstractBaseLocation`` and the models ``Supplier`` and ``SupplierAlias``.
+``location_api`` has the concrete model ``Location``, the serializer, the
+views, the URLconfs and the admin classes.
 
-``location_api_core``
-    The abstract model ``AbstractBaseLocation`` and the models ``Supplier``
-    and ``SupplierAlias``.
-
-``location_api``
-    The concrete model ``Location``, the serializer, the views, the URL confs
-    and the admin classes.
-
-To add fields, leave ``location_api`` out of ``INSTALLED_APPS`` and define a
-model in your app:
+To add fields, define a model in your own app. The name ``your_app`` below is
+a placeholder for the name of that app.
 
 .. code-block:: python
 
+    # your_app/models.py
     from django.contrib.gis.db import models
     from location_api_core.models import AbstractBaseLocation
 
@@ -327,80 +306,48 @@ model in your app:
     class YourLocationModel(AbstractBaseLocation):
         custom_field = models.CharField(max_length=100)
 
-Then set the model in ``settings.py``:
+In ``INSTALLED_APPS``, replace ``"location_api"`` with ``"your_app"``. Then
+set the model in ``settings.py``:
 
 .. code-block:: python
 
     LOCATION_API_LOCATION_MODEL = "your_app.YourLocationModel"
 
-The value has the form ``"app_label.ModelName"``. The default is
-``"location_api.Location"``. The serializer and the views of ``location_api``
-read this setting to find the Location model. Run ``makemigrations`` and
-``migrate`` for your app. The `custom example`_ is a project that uses this
-option.
+The default is ``"location_api.Location"``. Run ``makemigrations`` and
+``migrate`` for your app.
 
-Models
-------
+The URLconf of the quick start works with a custom model. The serializer of
+``location_api`` has a fixed field list, so the API does not read or write
+``custom_field``. To add a field to the API, subclass ``LocationSerializer``
+and ``LocationViewSet`` and register the view set in your own router. The
+`custom example`_ does this.
 
-``AbstractBaseLocation``
-    * ``name`` - the location name, at most 255 characters
-    * ``point`` - a PostGIS point
-    * ``country_code`` - at most 3 characters, optional
-    * ``gisprecision`` - free text, optional
-    * ``attributes`` - a JSON field for other data
-    * ``supplier`` - an optional foreign key to ``Supplier``
-    * ``slug`` - written on ``save()`` from the name and the supplier name
-    * ``archived`` - the soft delete flag. ``objects`` excludes archived rows.
-      ``objects_with_archived`` includes them.
-    * ``search_vector`` - the full-text search vector, written by database
-      triggers
-    * ``created`` and ``modified`` - timestamps
+Since version 0.3.0, ``AbstractBaseLocation`` has PostgreSQL full-text search.
+Run ``makemigrations`` and then ``migrate`` after an upgrade from a version
+before 0.3.0. This adds the search column and its index to your table.
 
-``Supplier``
-    * ``name`` - the supplier name, unique
-    * ``Supplier.objects.identify(string)`` is a manager method. It returns the
-      first supplier whose name or alias matches the string as a regular
-      expression, without regard to case. It returns ``None`` when no supplier
-      matches.
-
-``SupplierAlias``
-    * ``regex`` - a regular expression that identifies the supplier
-    * ``supplier`` - a foreign key to ``Supplier``
-
-Full-text search
-----------------
-
-Version 0.3.0 adds PostgreSQL full-text search to ``AbstractBaseLocation``.
-
-* ``search_vector`` is a ``SearchVectorField`` column with a GIN index.
-* The vector holds ``name`` with weight A. It holds the string values and the
-  numeric values of ``attributes`` with weight B.
-* ``location_api_core`` connects a ``post_migrate`` handler. On each
-  ``migrate``, the handler installs an INSERT trigger and an UPDATE trigger on
-  the table of each concrete ``AbstractBaseLocation`` subclass. The triggers
-  write ``search_vector`` when ``name`` or ``attributes`` changes.
-* The handler also fills ``search_vector`` for existing rows where it is NULL.
-
-``location_api`` includes the migration for the column and the index. If you
-use your own Location model, run ``makemigrations`` and then ``migrate`` after
-the upgrade to add the column and the index to your table.
-
-More
-----
+Links
+-----
 
 * `examples/`_ has two Django projects that run in Docker Compose: one with
   the concrete model and one with a custom model.
+* `docs/usage.rst`_ lists the model fields and describes the triggers of the
+  full-text search.
 * `CHANGELOG.rst`_ lists the changes in each version.
 * `CONTRIBUTING.rst`_ has the development setup, the test commands and the
-  release steps. The tests run with
-  ``docker compose run --rm django python ./runtests.py``.
+  release steps.
 * The license is `BSD-3-Clause`_.
+* Cookiecutter_ and the `briggySmalls/cookiecutter-pypackage`_ template
+  created the first version of this package.
 
 .. _`examples/`: https://github.com/carlosfunk/django-location-api/tree/main/examples
 .. _`custom example`: https://github.com/carlosfunk/django-location-api/tree/main/examples/custom
+.. _`docs/usage.rst`: https://github.com/carlosfunk/django-location-api/blob/main/docs/usage.rst
 .. _`CHANGELOG.rst`: https://github.com/carlosfunk/django-location-api/blob/main/CHANGELOG.rst
 .. _`CONTRIBUTING.rst`: https://github.com/carlosfunk/django-location-api/blob/main/CONTRIBUTING.rst
 .. _`BSD-3-Clause`: https://github.com/carlosfunk/django-location-api/blob/main/LICENSE
+.. _Cookiecutter: https://github.com/audreyr/cookiecutter
+.. _`briggySmalls/cookiecutter-pypackage`: https://github.com/briggySmalls/cookiecutter-pypackage
 
 Used by
 -------
@@ -409,11 +356,3 @@ Used by
   Zealand. It uses ``location_api_core`` with its own ``Location`` model.
 * `Geo EV <https://geoev.nz/>`_ is an EV charger map for New Zealand. It uses
   this package.
-
-Credits
--------
-
-This package was created with Cookiecutter_ and the `briggySmalls/cookiecutter-pypackage`_ project template.
-
-.. _Cookiecutter: https://github.com/audreyr/cookiecutter
-.. _`briggySmalls/cookiecutter-pypackage`: https://github.com/briggySmalls/cookiecutter-pypackage

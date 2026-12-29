@@ -129,21 +129,60 @@ Working with Suppliers
     # Use identify method
     found_supplier = Supplier.objects.identify("MyCompany Ltd")
 
+Models
+------
+
+``AbstractBaseLocation``
+    * ``name`` - the location name, at most 255 characters
+    * ``point`` - a PostGIS point
+    * ``country_code`` - at most 3 characters, optional
+    * ``gisprecision`` - free text, optional
+    * ``attributes`` - a JSON field for other data
+    * ``supplier`` - an optional foreign key to ``Supplier``
+    * ``slug`` - written on ``save()`` from the name and the supplier name
+    * ``archived`` - when true, ``objects`` and the API hide the row.
+      ``objects_with_archived`` includes archived rows.
+    * ``search_vector`` - the full-text search vector, written by database
+      triggers
+    * ``created`` and ``modified`` - timestamps
+
+``Supplier``
+    A supplier is the brand or the operator of a location, for example a fuel
+    brand or a charging network.
+
+    * ``name`` - the supplier name, unique
+    * ``Supplier.objects.identify(string)`` is a manager method. It returns the
+      first supplier whose name or alias matches the string as a regular
+      expression, without regard to case. It returns ``None`` when no supplier
+      matches.
+
+``SupplierAlias``
+    * ``regex`` - a regular expression that identifies the supplier
+    * ``supplier`` - a foreign key to ``Supplier``
+
+Full-text search
+----------------
+
+Since version 0.3.0, ``AbstractBaseLocation`` has PostgreSQL full-text search.
+
+* ``search_vector`` is a ``SearchVectorField`` column with a GIN index.
+* The vector holds ``name`` with weight A. It holds the string values and the
+  numeric values of ``attributes`` with weight B.
+* ``location_api_core`` connects a ``post_migrate`` handler. On each
+  ``migrate``, the handler installs an INSERT trigger and an UPDATE trigger on
+  the table of each concrete ``AbstractBaseLocation`` subclass. The triggers
+  write ``search_vector`` when ``name`` or ``attributes`` changes.
+* The handler also fills ``search_vector`` for existing rows where it is NULL.
+
+``location_api`` includes the migration for the column and the index. If you
+use your own Location model, run ``makemigrations`` and then ``migrate`` after
+an upgrade from a version before 0.3.0 to add the column and the index to your
+table.
+
 Model Customization
 -------------------
 
-AbstractBaseLocation provides these fields:
-
-* ``name`` - Location name (CharField)
-* ``slug`` - Auto-generated slug (SlugField) 
-* ``point`` - Geographic coordinates (PointField)
-* ``country_code`` - ISO country code (CharField)
-* ``gisprecision`` - Precision indicator (CharField)
-* ``supplier`` - Foreign key to Supplier (ForeignKey)
-* ``created`` - Creation timestamp (DateTimeField)
-* ``modified`` - Last modified timestamp (DateTimeField)
-* ``attributes`` - Additional JSON data (JSONField)
-* ``archived`` - Soft delete flag (BooleanField)
+The `Models`_ section lists the fields of ``AbstractBaseLocation``.
 
 You can override any of these fields or add new ones:
 
