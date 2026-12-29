@@ -22,7 +22,9 @@ Suppliers
 ---------
 
 A ``SupplierAlias`` holds a regular expression that identifies a supplier.
-``Supplier.objects.identify()`` finds a supplier from a string:
+``Supplier.objects.identify()`` finds a supplier from a string. It compares
+the supplier name as plain text and ignores case. It skips an alias that is
+not a valid regular expression.
 
 .. code-block:: python
 

@@ -27,6 +27,16 @@ Changed
   router in place of ``include("location_api.urls")``. The "Permissions"
   section of ``README.rst`` has the code.
 
+Fixed
+-----
+
+- **Supplier.objects.identify() and supplier names**: the method used the
+  supplier name as a regular expression. A supplier named ``(`` raised
+  ``re.error`` and a supplier named ``.`` matched each string. The method now
+  compares the name as plain text and ignores case as before.
+- **Supplier.objects.identify() and bad aliases**: a ``SupplierAlias`` whose
+  ``regex`` is not a valid regular expression raised ``re.error``. The method
+  now skips that alias.
 Added
 -----
 

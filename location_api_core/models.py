@@ -15,13 +15,19 @@ class ActiveManager(models.Manager):
 class SupplierManager(models.Manager):
     def identify(self, string):
         for supplier in Supplier.objects.all():
-            if re.match(supplier.name, string, flags=re.I):
+            # A name is plain text. Its source can be public data, such as OpenStreetMap.
+            name = re.escape(supplier.name)
+            if re.match(name, string, flags=re.I):
                 return supplier
-            if re.search(supplier.name, string, flags=re.I):
+            if re.search(name, string, flags=re.I):
                 return supplier
             for alias in supplier.supplieralias_set.all():
-                if re.search(alias.regex, string, flags=re.I):
-                    return supplier
+                try:
+                    if re.search(alias.regex, string, flags=re.I):
+                        return supplier
+                except re.error:
+                    # An alias is a regular expression. One bad alias must not stop the caller.
+                    continue
 
 
 class Supplier(models.Model):
