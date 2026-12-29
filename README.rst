@@ -10,6 +10,14 @@ Django Location API
         :target: https://pypi.org/project/django-location-api/
         :alt: PyPI Version
 
+.. image:: https://img.shields.io/pypi/pyversions/django-location-api.svg
+        :target: https://pypi.org/project/django-location-api/
+        :alt: Python Versions
+
+.. image:: https://img.shields.io/badge/django-4.2%20%7C%205.1%20%7C%205.2%20%7C%206.0%20%7C%206.1-44B78B.svg
+        :target: https://www.djangoproject.com/
+        :alt: Django Versions
+
 .. image:: https://img.shields.io/badge/license-BSD--3--Clause-blue.svg
         :target: https://github.com/carlosfunk/django-location-api/blob/main/LICENSE
         :alt: License
