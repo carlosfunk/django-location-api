@@ -1,44 +1,44 @@
-# Basic Example — Concrete `location_api` App
+# Basic example: the `location_api` app
 
-This example shows the quickest path to using `django-location-api`: install
-the concrete `location_api` app, wire up its URLs, and you have a full
-Location CRUD + search API backed by PostGIS.
+This example installs the `location_api` app and includes its URLconfs. The
+result is an API that creates, reads, changes, deletes and searches locations
+in a PostGIS database.
 
-Use this example when you **don't** need to customise the `Location` model.
-If you need extra fields on locations, see [`../custom/`](../custom/) instead.
+Use this example when the packaged `Location` model is sufficient. For more
+fields on a location, see [`../custom/`](../custom/).
 
 ## Requirements
 
 - Python 3.9+
 - PostgreSQL with the PostGIS extension
-- GDAL / GEOS / PROJ installed system-wide (required by GeoDjango)
+- The GDAL, GEOS and PROJ libraries, which GeoDjango loads
 
-## Setup — Docker (recommended)
+## Setup with Docker
 
 From the repository root:
 
 ```bash
-# Migrate on the shared Postgres+PostGIS container
+# Create the tables in the PostGIS container
 docker compose run --rm django python examples/basic/manage.py migrate
 
-# (Optional) create an admin user for the Django admin
+# Optional: create a user for the Django admin
 docker compose run --rm django python examples/basic/manage.py createsuperuser
 
 # Run the dev server at http://localhost:8000
 docker compose up django
 ```
 
-## Setup — Local venv
+## Setup with a local virtual environment
 
-If you prefer to run outside Docker you'll need PostgreSQL with PostGIS and
-GDAL/GEOS/PROJ installed system-wide.
+This setup needs PostgreSQL with PostGIS and the GDAL, GEOS and PROJ libraries
+on your computer.
 
 ```bash
 cd examples/basic
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# Configure DB via env vars (defaults shown):
+# Database settings. These values are the defaults.
 export POSTGRES_DB=location_api
 export POSTGRES_USER=location_api
 export POSTGRES_PASSWORD=location_api
@@ -49,22 +49,23 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-## Try It
+## Try it
 
 - Admin: http://localhost:8000/admin/
 - Location API: http://localhost:8000/api/location/
 - Search: http://localhost:8000/api/location/search/?term=park
 - Bounding-box filter: `?in_bbox=min_lon,min_lat,max_lon,max_lat`
 
-Quick smoke-test once the server is up:
+Send one request when the server runs:
 
 ```bash
 curl -s http://localhost:8000/api/location/
 # {"type":"FeatureCollection","features":[]}
 ```
 
-## What's Installed
+## Configuration
 
-`INSTALLED_APPS` includes both `location_api_core` (abstract base models) and
-`location_api` (the concrete `Location` model). `ROOT_URLCONF` includes
-`location_api.urls` under `/api/`.
+`INSTALLED_APPS` has `location_api_core` (the abstract model and the supplier
+models) and `location_api` (the `Location` model). `basic/urls.py` includes
+`location_api.urls.search` under `/api/location/` and `location_api.urls`
+under `/api/`.
