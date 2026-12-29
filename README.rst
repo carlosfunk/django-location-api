@@ -185,14 +185,14 @@ Quick start
            ]
        }
 
-The commands and the responses above come from a run on Python 3.13.11,
+The commands above returned these responses on Python 3.13.11,
 Django 6.1.4, Django REST Framework (DRF) 3.18.3, PostgreSQL 18.7 and
 PostGIS 3.7.0.
 
 Permissions
 -----------
 
-**Anonymous clients can create, change and delete locations by default.** The
+Anonymous clients can create, change and delete locations by default. The
 views set no ``permission_classes``, so the ``DEFAULT_PERMISSION_CLASSES``
 setting of DRF applies. Its default is ``AllowAny``.
 

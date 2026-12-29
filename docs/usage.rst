@@ -5,9 +5,10 @@ Usage
 Basic Setup
 -----------
 
-1. Add the django-location-api apps to your ``INSTALLED_APPS`` (see Installation for options)
+1. Add the ``django-location-api`` apps to ``INSTALLED_APPS``. The
+   Installation page gives the options.
 
-2. Include the location_api URL conf in your project ``urls.py``::
+2. Include the ``location_api`` URLconfs in the ``urls.py`` of your project::
 
     from django.urls import path, include
 
@@ -17,18 +18,18 @@ Basic Setup
         path("", include("location_api.urls.search")),
     ]
 
-3. Run migrations to create the database tables::
+3. Run ``migrate`` to create the database tables::
 
     python manage.py migrate
 
-4. (Optional) Configure custom Location model in ``settings.py``::
+4. Optional: set a custom Location model in ``settings.py``::
 
     LOCATION_API_LOCATION_MODEL = "your_app.Location"
 
 Using Abstract Models
 ---------------------
 
-When using abstract models, create your custom Location model:
+With the abstract models, define your custom Location model:
 
 .. code-block:: python
 
@@ -47,7 +48,7 @@ When using abstract models, create your custom Location model:
             ordering = ("name",)
             verbose_name_plural = "My Locations"
 
-Register your model in admin:
+Register your model in the Django admin:
 
 .. code-block:: python
 
@@ -184,7 +185,7 @@ Model Customization
 
 The `Models`_ section lists the fields of ``AbstractBaseLocation``.
 
-You can override any of these fields or add new ones:
+You can override these fields or add fields:
 
 .. code-block:: python
 
@@ -207,7 +208,7 @@ You can override any of these fields or add new ones:
 Admin Interface
 ---------------
 
-Start the development server and visit the Django admin at http://127.0.0.1:8000/admin/ to:
+Start the development server and open the Django admin at http://127.0.0.1:8000/admin/ to:
 
 * Create and manage locations
 * Set up suppliers and their aliases

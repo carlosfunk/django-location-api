@@ -7,7 +7,7 @@ Django Location API provides REST API endpoints for managing locations and suppl
 Authentication
 --------------
 
-The API uses Django's default authentication. For production use, consider adding:
+The API uses Django's default authentication. In production, add one of these:
 
 * Token authentication
 * Session authentication  
@@ -113,7 +113,7 @@ Retrieve Location
 
 ``GET /api/locations/{id}/``
 
-Returns a single location in GeoJSON format.
+The response is one location in GeoJSON format.
 
 Update Location
 ~~~~~~~~~~~~~~~
@@ -121,14 +121,14 @@ Update Location
 ``PUT /api/locations/{id}/`` - Full update
 ``PATCH /api/locations/{id}/`` - Partial update
 
-Same request format as create, but all fields optional for PATCH.
+The request format is the same as for create. For PATCH, all fields are optional.
 
 Delete Location
 ~~~~~~~~~~~~~~~
 
 ``DELETE /api/locations/{id}/``
 
-Returns 204 No Content on success.
+The response is 204 No Content on success.
 
 Search Endpoint
 ---------------
@@ -138,7 +138,7 @@ Location Search
 
 ``GET /locations/search/?term={query}``
 
-Searches locations by name and supplier name. Returns autocomplete-style results.
+The endpoint searches locations by name and supplier name. It returns results for an autocomplete widget.
 
 Query parameters:
 
@@ -188,12 +188,12 @@ Configure your custom Location model:
     # settings.py
     LOCATION_API_LOCATION_MODEL = "myapp.Location"
 
-The views and serializers will automatically use your custom model.
+The views and the serializers use your custom model.
 
 Custom Serializer Fields
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Override the serializer to add custom fields:
+Subclass the serializer to add custom fields:
 
 .. code-block:: python
 
@@ -255,7 +255,7 @@ Error response format:
 Rate Limiting
 -------------
 
-No rate limiting is implemented by default. For production use, consider adding:
+The package has no rate limiting. In production, add one of these:
 
 * Django Ratelimit
 * DRF throttling
@@ -264,7 +264,7 @@ No rate limiting is implemented by default. For production use, consider adding:
 CORS Support
 ------------
 
-For frontend integration, add CORS headers using django-cors-headers:
+For a frontend, add CORS headers with ``django-cors-headers``:
 
 .. code-block:: python
 

@@ -4,10 +4,9 @@
 Contributing
 ============
 
-Contributions are welcome, and they are greatly appreciated! Every little bit
-helps, and credit will always be given.
+Contributions are welcome. Each contributor gets credit.
 
-You can contribute in many ways:
+You can contribute in these ways:
 
 Types of Contributions
 ----------------------
@@ -17,55 +16,53 @@ Report Bugs
 
 Report bugs at https://github.com/carlosfunk/django-location-api/issues.
 
-If you are reporting a bug, please include:
+In a bug report, include:
 
-* Your operating system name and version.
-* Any details about your local setup that might be helpful in troubleshooting.
-* Detailed steps to reproduce the bug.
+* The name and the version of your operating system.
+* The details of your local setup that help to find the cause.
+* The steps to reproduce the bug.
 
 Fix Bugs
 ~~~~~~~~
 
-Look through the GitHub issues for bugs. Anything tagged with "bug" and "help
-wanted" is open to whoever wants to implement it.
+Look through the GitHub issues for bugs. Anyone can fix an issue with the
+labels "bug" and "help wanted".
 
 Implement Features
 ~~~~~~~~~~~~~~~~~~
 
-Look through the GitHub issues for features. Anything tagged with "enhancement"
-and "help wanted" is open to whoever wants to implement it.
+Look through the GitHub issues for features. Anyone can implement an issue
+with the labels "enhancement" and "help wanted".
 
 Write Documentation
 ~~~~~~~~~~~~~~~~~~~
 
-Django Location API could always use more documentation, whether as part of the
-official Django Location API docs, in docstrings, or even on the web in blog posts,
-articles, and such.
+Django Location API needs more documentation. You can write it in the
+official docs, in docstrings, or in blog posts and articles.
 
 Submit Feedback
 ~~~~~~~~~~~~~~~
 
-The best way to send feedback is to file an issue at https://github.com/carlosfunk/django-location-api/issues.
+To send feedback, file an issue at https://github.com/carlosfunk/django-location-api/issues.
 
-If you are proposing a feature:
+If you propose a feature:
 
 * Explain in detail how it would work.
-* Keep the scope as narrow as possible, to make it easier to implement.
-* Remember that this is a volunteer-driven project, and that contributions
-  are welcome :)
+* Keep the scope narrow, so that the feature is easy to implement.
+* Volunteers maintain this project, and contributions are welcome.
 
 Get Started!
 ------------
 
-Ready to contribute? Here's how to set up `django-location-api` for local development.
+Set up ``django-location-api`` for local development with these steps.
 
-#. Fork the `django-location-api` repo on GitHub.
+#. Fork the ``django-location-api`` repo on GitHub.
 #. Clone your fork locally::
 
     $ git clone git@github.com:your_name_here/django-location-api.git
 
-#. Ensure `uv is installed`_.
-#. Install dependencies::
+#. `Install uv`_.
+#. Install the dependencies::
 
     $ uv sync
 
@@ -73,16 +70,16 @@ Ready to contribute? Here's how to set up `django-location-api` for local develo
 
     $ git checkout -b name-of-your-bugfix-or-feature
 
-   Now you can make your changes locally.
+   Make your changes on this branch.
 
-#. When you're done making changes, run the formatter, linter, and tests::
+#. After your changes, run the formatter, the linter and the tests::
 
     $ uv run invoke format
     $ uv run invoke lint
     $ uv run python ./runtests.py
 
-   Tests require PostgreSQL with the PostGIS extension. The project ships a
-   Docker Compose setup if you'd prefer to run tests in a container::
+   The tests need PostgreSQL with the PostGIS extension. To run the tests in
+   a container, use the Docker Compose setup of the project::
 
     $ docker compose run --rm django python ./runtests.py
 
@@ -94,19 +91,19 @@ Ready to contribute? Here's how to set up `django-location-api` for local develo
 
 #. Submit a pull request through the GitHub website.
 
-.. _uv is installed: https://docs.astral.sh/uv/getting-started/installation/
+.. _Install uv: https://docs.astral.sh/uv/getting-started/installation/
 
 Code Style
 ----------
 
-This project uses `ruff`_ for both formatting and linting. Configuration lives
-in ``pyproject.toml`` under ``[tool.ruff]``.
+This project uses `ruff`_ to format and to lint the code. The configuration
+is in ``pyproject.toml`` under ``[tool.ruff]``.
 
 * Format your code with ``uv run invoke format``.
-* Check formatting and lint rules with ``uv run invoke format --check`` and
-  ``uv run invoke lint``.
+* Check the format and the lint rules with ``uv run invoke format --check``
+  and ``uv run invoke lint``.
 
-CI will run both checks on every pull request.
+CI runs both checks on each pull request.
 
 .. _ruff: https://docs.astral.sh/ruff/
 
@@ -115,18 +112,18 @@ Pull Request Guidelines
 
 Before you submit a pull request, check that it meets these guidelines:
 
-1. The pull request should include tests.
-2. If the pull request adds functionality, the docs should be updated. Put
-   your new functionality into a function with a docstring, and add the
-   feature to the list in README.rst.
-3. The pull request should work for Python 3.9 through 3.13 and Django 4.2,
-   5.1, and 5.2. GitHub Actions runs the full matrix against every pull
-   request — see the CI badge on the README.
+1. The pull request includes tests.
+2. If the pull request adds a feature, update the docs. Put the feature in a
+   function with a docstring, and add the feature to the list in
+   ``README.rst``.
+3. The pull request works on Python 3.9 through 3.13 and Django 4.2, 5.1,
+   and 5.2. GitHub Actions runs the full matrix on each pull request. The CI
+   badge on the README shows the result.
 
 Tips
 ----
 
-To run a subset of tests, pass a dotted test path to the runner::
+To run a subset of the tests, pass a dotted test path to the runner::
 
     $ uv run python ./runtests.py tests.test_location_api.test_models
 
@@ -140,7 +137,7 @@ The commands that run the two example projects are in ``examples/README.md``.
 Deploying
 ---------
 
-A reminder for the maintainers on how to release a version.
+The maintainers release a version with these steps.
 
 1. On the pull request branch, add an entry to ``CHANGELOG.rst`` under a
    heading with the new version and the date.
@@ -169,4 +166,4 @@ A reminder for the maintainers on how to release a version.
 
    ``read -s`` takes the token without showing it and keeps it out of the
    shell history. ``invoke release`` cleans ``dist/``, builds the package and
-   runs ``uv publish``. A version number on PyPI cannot be used again.
+   runs ``uv publish``. PyPI does not accept the same version number twice.

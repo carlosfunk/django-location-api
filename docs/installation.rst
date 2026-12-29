@@ -22,10 +22,10 @@ To install Django Location API, run this command in your terminal:
 
     $ pip install django-location-api
 
-This is the preferred method to install Django Location API, as it will always install the most recent stable release.
+Use this method. It installs the most recent stable release.
 
-If you don't have `pip`_ installed, this `Python installation guide`_ can guide
-you through the process.
+If you do not have `pip`_, the `Python installation guide`_ describes how to
+install it.
 
 .. _pip: https://pip.pypa.io
 .. _Python installation guide: http://docs.python-guide.org/en/latest/starting/installation/
@@ -33,13 +33,13 @@ you through the process.
 Configuration
 -------------
 
-Django Location API provides two apps that can be used separately or together:
+Django Location API has two apps. You can use them separately or together:
 
-**location_api_core**
-    Contains abstract base models for inheritance
+``location_api_core``
+    Has the abstract base models.
 
-**location_api** 
-    Contains concrete Location model implementation
+``location_api``
+    Has the concrete Location model.
 
 Installation Options
 --------------------
@@ -47,7 +47,7 @@ Installation Options
 Option 1: Using Abstract Models (Recommended)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Use this approach when you want to customize the Location model or avoid ContentType conflicts:
+Use this option to customize the Location model or to avoid ContentType conflicts:
 
 1. Add to ``INSTALLED_APPS``:
 
@@ -61,7 +61,7 @@ Use this approach when you want to customize the Location model or avoid Content
         "your_app",           # Your app with custom Location
     ]
 
-2. Create your custom Location model:
+2. Define your custom Location model:
 
 .. code-block:: python
 
@@ -75,7 +75,7 @@ Use this approach when you want to customize the Location model or avoid Content
         class Meta:
             ordering = ("name",)
 
-3. Configure the API to use your model:
+3. Set your model for the API:
 
 .. code-block:: python
 
@@ -85,7 +85,7 @@ Use this approach when you want to customize the Location model or avoid Content
 Option 2: Using Concrete Models (Quick Start)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Use this approach for quick setup without customization:
+Use this option for a setup without customization:
 
 .. code-block:: python
 
@@ -101,9 +101,9 @@ Use this approach for quick setup without customization:
 From source
 -----------
 
-The source for Django Location API can be downloaded from the `Github repo`_.
+The source for Django Location API is in the `Github repo`_.
 
-You can either clone the public repository:
+Clone the public repository:
 
 .. code-block:: console
 
@@ -115,7 +115,7 @@ Or download the `tarball`_:
 
     $ curl -OJL https://github.com/carlosfunk/django-location-api/tarball/master
 
-Once you have a copy of the source, you can install it with:
+Then install the source with:
 
 .. code-block:: console
 
