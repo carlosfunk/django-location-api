@@ -16,9 +16,6 @@ TOX_DIR = ROOT_DIR.joinpath(".tox")
 COVERAGE_FILE = ROOT_DIR.joinpath(".coverage")
 COVERAGE_DIR = ROOT_DIR.joinpath("htmlcov")
 COVERAGE_REPORT = COVERAGE_DIR.joinpath("index.html")
-DOCS_DIR = ROOT_DIR.joinpath("docs")
-DOCS_BUILD_DIR = DOCS_DIR.joinpath("_build")
-DOCS_INDEX = DOCS_BUILD_DIR.joinpath("index.html")
 PYTHON_DIRS = [str(ROOT_DIR / d) for d in ("location_api_core", "location_api", "tests", "examples")]
 
 
@@ -90,24 +87,6 @@ def coverage(c, publish=False):
         webbrowser.open(COVERAGE_REPORT.as_uri())
 
 
-@task(help={"launch": "Launch documentation in the web browser"})
-def docs(c, launch=True):
-    """
-    Generate documentation
-    """
-    _run(c, f"sphinx-build -b html {DOCS_DIR} {DOCS_BUILD_DIR}")
-    if launch:
-        webbrowser.open(DOCS_INDEX.as_uri())
-
-
-@task
-def clean_docs(c):
-    """
-    Clean up files from documentation builds
-    """
-    _run(c, f"rm -fr {DOCS_BUILD_DIR}")
-
-
 @task
 def clean_build(c):
     """
@@ -141,7 +120,7 @@ def clean_tests(c):
     shutil.rmtree(COVERAGE_DIR, ignore_errors=True)
 
 
-@task(pre=[clean_build, clean_python, clean_tests, clean_docs])
+@task(pre=[clean_build, clean_python, clean_tests])
 def clean(c):
     """
     Runs all clean sub-tasks
