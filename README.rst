@@ -204,21 +204,13 @@ requests work as before. The setting applies to each DRF view of the project.
 Requirements
 ------------
 
-=======================  ===========================  =============
-Component                Tested in CI                 Minimum
-=======================  ===========================  =============
-Python                   3.9 to 3.13                  3.9
-Django                   4.2, 5.1, 5.2                4.2
-Django REST Framework    3.14.0                       3.13.0
-djangorestframework-gis  1.0                          0.18
-django-filter            24.3                         21.1
-PostgreSQL with PostGIS  ``postgis/postgis``, no tag  None declared
-=======================  ===========================  =============
+* Python 3.9 or later.
+* Django 4.2 or later. The quick start above runs on Django 6.1.
+  ``django-filter`` 21.1 or later. ``pip`` installs them.
+  or later and ``django-filter`` 21.1 or later. ``pip`` installs them.
 
-``uv.lock`` sets the tested versions of the three DRF-related packages. CI
-runs Django 4.2 on Python 3.9 to 3.12, and Django 5.1 and 5.2 on Python 3.10
-to 3.13. CI does not run Django 6. Django 6.1 stops with the error
-``postgres.E005`` when ``django.contrib.postgres`` is not in ``INSTALLED_APPS``.
+With Django 6, ``django.contrib.postgres`` must be in ``INSTALLED_APPS``.
+Without it, ``migrate`` stops with the error ``postgres.E005``.
 
 System requirements:
 
