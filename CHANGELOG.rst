@@ -37,6 +37,14 @@ Removed
 Fixed
 -----
 
+- **Missing migration in location_api**: ``makemigrations`` made a migration
+  ``0004`` for ``location_api`` in the project of the user. That migration
+  removed the index ``location_search_gin`` and altered the field
+  ``supplier``. ``Location.Meta`` now inherits the index from
+  ``AbstractBaseLocation.Meta``. The new migration
+  ``0004_supplier_related_name_state`` sets the ``related_name`` of
+  ``supplier`` in the migration state to the value of the model. It changes
+  no table. The reverse accessor stays ``supplier.location_locations``.
 - **CI Django versions**: each CI row ran the tests on Django 4.2.6, because
   ``uv run`` installed the versions of ``uv.lock`` again. The test step now
   uses ``uv run --no-sync``. It prints the installed versions and stops when

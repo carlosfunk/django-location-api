@@ -133,6 +133,7 @@ jobs:
       - name: Run the example projects
         run: |
           uv run --no-sync python examples/basic/manage.py check
+          uv run --no-sync python examples/basic/manage.py makemigrations --check --dry-run
           uv run --no-sync python examples/basic/manage.py migrate
           uv run --no-sync python examples/basic/manage.py test basic
           uv run --no-sync python examples/custom/manage.py check
