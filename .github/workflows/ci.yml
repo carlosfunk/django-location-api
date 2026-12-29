@@ -27,9 +27,9 @@ jobs:
       - name: Install dependencies
         run: uv sync
       - name: Check formatting
-        run: uv run ruff format --check location_api location_api_core tests tasks.py
+        run: uv run ruff format --check location_api location_api_core tests examples tasks.py
       - name: Lint
-        run: uv run ruff check location_api location_api_core tests tasks.py
+        run: uv run ruff check location_api location_api_core tests examples tasks.py
 
   typecheck:
     runs-on: ubuntu-latest
@@ -121,6 +121,20 @@ jobs:
       - name: Install the newest DRF packages
         if: matrix.drf == 'latest'
         run: uv pip install --upgrade djangorestframework djangorestframework-gis django-filter "django~=${{ matrix.django }}.0"
+      # `uv run` without `--no-sync` installs the versions of `uv.lock` again.
+      # This step uses `--no-sync` and comes before "Run tests", so the examples
+      # run on the Django version of the row. The DRF packages of `uv.lock` do
+      # not load on Django 6.1, so the step runs only on the rows with the newest.
+      - name: Run the example projects
+        if: matrix.drf == 'latest'
+        run: |
+          uv run --no-sync python examples/basic/manage.py check
+          uv run --no-sync python examples/basic/manage.py migrate
+          uv run --no-sync python examples/basic/manage.py test basic
+          uv run --no-sync python examples/custom/manage.py check
+          uv run --no-sync python examples/custom/manage.py makemigrations --check --dry-run
+          uv run --no-sync python examples/custom/manage.py migrate
+          uv run --no-sync python examples/custom/manage.py test myapp
       - name: Run tests
         env:
           DATABASE_URL: "postgres://${{ env.POSTGRES_USER }}:${{ env.POSTGRES_PASSWORD }}@localhost:5432/${{ env.POSTGRES_DB }}"

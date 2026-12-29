@@ -2,7 +2,8 @@
 
 This example defines a Location model with two more fields. The model
 inherits from `AbstractBaseLocation`. The example has its own serializer,
-view and router.
+view and router. It includes `location_api.urls.search`, which searches the
+model that `LOCATION_API_LOCATION_MODEL` names.
 
 Use this example when `location_api.Location` does not have the fields that
 you need. For the packaged model, see [`../basic/`](../basic/).
@@ -35,6 +36,10 @@ from location_api_core.models import AbstractBaseLocation
 class CustomLocation(AbstractBaseLocation):
     notes = models.TextField(blank=True, default="")
     external_id = models.CharField(max_length=64, blank=True, default="")
+
+    # `AbstractBaseLocation.Meta` holds the index on `search_vector`.
+    class Meta(AbstractBaseLocation.Meta):
+        ordering = ("name",)
 ```
 
 ## Setup with Docker
@@ -45,8 +50,7 @@ The `custom-example` service is in the `custom` Compose profile. It uses port
 From the repository root:
 
 ```bash
-# Make and apply the migrations for the `CustomLocation` model
-docker compose run --rm -T custom-example python examples/custom/manage.py makemigrations myapp
+# Apply the migrations. The migrations of `myapp` are in the repository.
 docker compose run --rm -T custom-example python examples/custom/manage.py migrate
 
 # Optional: create a user for the Django admin
@@ -68,7 +72,6 @@ export POSTGRES_USER=location_api
 export POSTGRES_PASSWORD=location_api
 export POSTGRES_HOST=localhost
 
-python manage.py makemigrations myapp
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
@@ -78,6 +81,7 @@ python manage.py runserver
 
 - Admin: http://localhost:8001/admin/
 - Location API: http://localhost:8001/api/location/
+- Search: http://localhost:8001/api/location/search/?term=park
 
 Each response has the `notes` and `external_id` fields with the base fields.
 Send one request:

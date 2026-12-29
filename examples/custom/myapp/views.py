@@ -1,5 +1,4 @@
 from location_api.views import LocationViewSet
-
 from myapp.serializers import CustomLocationSerializer
 
 

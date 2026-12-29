@@ -78,6 +78,8 @@ build-backend = "hatchling.build"
 line-length = 120
 target-version = "py39"
 extend-exclude = ["*/migrations/*", "docs/conf.py"]
+# Each example project is an import root, so `ruff` sorts its modules as first-party.
+src = [".", "examples/basic", "examples/custom"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "DJ", "UP"]
@@ -87,7 +89,7 @@ ignore = ["E501"]
 "tests/*" = ["DJ"]
 
 [tool.ty.src]
-include = ["location_api", "location_api_core", "tests", "tasks.py"]
+include = ["location_api", "location_api_core", "tests", "examples", "tasks.py"]
 
 [tool.ty.environment]
 # The oldest Python version that the package supports.

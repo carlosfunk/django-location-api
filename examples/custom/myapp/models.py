@@ -9,5 +9,6 @@ class CustomLocation(AbstractBaseLocation):
     notes = models.TextField(blank=True, default="")
     external_id = models.CharField(max_length=64, blank=True, default="", db_index=True)
 
-    class Meta:
+    # `AbstractBaseLocation.Meta` holds the index on `search_vector`.
+    class Meta(AbstractBaseLocation.Meta):
         ordering = ("name",)
