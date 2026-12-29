@@ -10,6 +10,19 @@ This project uses a custom versioning scheme in which the minor version number i
 
 Once v1.0.0 is released, the versioning scheme will adhere to `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
+[Unreleased]
+============
+
+Added
+-----
+
+- **Python 3.14 and Django 6.0**: CI tests Python 3.14 with Django 5.2 and
+  Django 6.0, and Django 6.0 with Python 3.12 and 3.13. The package code has
+  no change.
+- **Django 6.0 setup**: Django 6.0 needs ``"django.contrib.postgres"`` in
+  ``INSTALLED_APPS``. Without it, the system check ``postgres.E005`` fails for
+  the ``search_vector`` field.
+
 [0.3.1] - 2026-12-22
 ====================
 
