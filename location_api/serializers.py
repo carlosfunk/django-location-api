@@ -16,7 +16,8 @@ def get_location_model():
 class LocationSerializer(serializers.HyperlinkedModelSerializer, GeoFeatureModelSerializer):
     supplier = serializers.StringRelatedField()
 
-    class Meta:
+    # The DRF stubs declare `Meta` as a nested class. `ty` rejects each override of it.
+    class Meta:  # ty: ignore[incompatible-attribute-override]
         model = get_location_model()
         geo_field = "point"
         fields = (

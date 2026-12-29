@@ -53,6 +53,9 @@ uv run invoke format --check
 
 # Lint with ruff
 uv run invoke lint
+
+# Check types with ty
+uv run invoke typecheck
 ```
 
 ### Build and Release
