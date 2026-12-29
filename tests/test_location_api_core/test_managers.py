@@ -69,6 +69,38 @@ class TestSupplierManager(TestCase):
         # Should match one of the suppliers, behavior may depend on query order
         self.assertIn(result, [self.supplier1, supplier3])
 
+    def test_identify_name_with_unbalanced_parenthesis(self):
+        """A supplier name is plain text, so `(` is not a bad pattern"""
+        Supplier.objects.create(name="(")
+
+        result = Supplier.objects.identify("Tesla Motors")
+        self.assertEqual(result, self.supplier1)
+
+    def test_identify_name_dot_is_literal(self):
+        """A supplier named `.` matches only a string that contains a dot"""
+        dot = Supplier.objects.create(name=".")
+
+        self.assertIsNone(Supplier.objects.identify("Shell"))
+        self.assertEqual(Supplier.objects.identify("Shell Ltd."), dot)
+
+    def test_identify_name_with_regex_characters(self):
+        """A name with regex characters matches the same literal text"""
+        z_energy = Supplier.objects.create(name="Z Energy (NZ)")
+        cpp_fuel = Supplier.objects.create(name="C++ Fuel")
+
+        self.assertEqual(Supplier.objects.identify("Z Energy (NZ)"), z_energy)
+        self.assertEqual(Supplier.objects.identify("z energy (nz) Taupo"), z_energy)
+        self.assertEqual(Supplier.objects.identify("C++ Fuel Hamilton"), cpp_fuel)
+        self.assertIsNone(Supplier.objects.identify("Z Energy NZ"))
+        self.assertIsNone(Supplier.objects.identify("C Fuel"))
+
+    def test_identify_skips_bad_alias_pattern(self):
+        """An alias that is not a valid pattern does not stop the search"""
+        SupplierAlias.objects.create(regex="(", supplier=self.supplier2)
+
+        self.assertEqual(Supplier.objects.identify("Station CP1234"), self.supplier2)
+        self.assertIsNone(Supplier.objects.identify("Unknown Network"))
+
 
 class TestActiveManager(TestCase):
     def setUp(self):

@@ -96,8 +96,8 @@ Quick start
    ``/api/location/{id}/`` matches ``/api/location/search/`` and the search
    request gets a 404 response.
 
-   **Anonymous clients can create, change and delete locations by default.**
-   See `Permissions`_ before you deploy.
+   Anonymous clients can read the locations. Only an authenticated user can
+   create, change or delete a location. See `Permissions`_.
 
 4. Create the tables and start the server:
 
@@ -111,11 +111,17 @@ Quick start
 
    Leave the server running. Run the next commands in a second terminal.
 
-5. Create a location. ``coordinates`` holds the longitude, then the latitude.
+5. Create a user, then create a location. ``curl -u`` sends the user name and
+   the password with HTTP Basic authentication. ``coordinates`` holds the
+   longitude, then the latitude.
 
    .. code-block:: bash
 
+       DJANGO_SUPERUSER_PASSWORD=change-me python manage.py createsuperuser \
+         --noinput --username admin --email admin@example.com
+
        curl -s -X POST http://localhost:8000/api/location/ \
+         -u admin:change-me \
          -H "Content-Type: application/json" \
          -d '{
                "name": "Central Park",
@@ -192,22 +198,43 @@ PostGIS 3.7.0.
 Permissions
 -----------
 
-Anonymous clients can create, change and delete locations by default. The
-views set no ``permission_classes``, so the ``DEFAULT_PERMISSION_CLASSES``
-setting of DRF applies. Its default is ``AllowAny``.
+Anonymous clients can read the locations and search them. Only an
+authenticated user can create, change or delete a location.
+``LocationViewSet`` sets ``permission_classes`` to
+``[IsAuthenticatedOrReadOnly]``, so the ``DEFAULT_PERMISSION_CLASSES`` setting
+of DRF does not change this view. ``LocationSearchView`` accepts only GET
+requests and sets no ``permission_classes``.
 
-To make the API read-only for anonymous clients, add this to ``settings.py``:
+An anonymous POST, PUT, PATCH or DELETE gets a 403 response with the default
+``DEFAULT_AUTHENTICATION_CLASSES`` of DRF. It gets a 401 response when the
+first authentication class sends a ``WWW-Authenticate`` header, for example
+``TokenAuthentication``.
+
+Version 0.3.1 and earlier let anonymous clients write. To allow that again,
+or to set other permissions, subclass the viewset and register the subclass
+in place of ``include("location_api.urls")``:
 
 .. code-block:: python
 
-    REST_FRAMEWORK = {
-        "DEFAULT_PERMISSION_CLASSES": [
-            "rest_framework.permissions.IsAuthenticatedOrReadOnly",
-        ],
-    }
+    # mysite/urls.py
+    from django.urls import include, path
+    from rest_framework import routers
+    from rest_framework.permissions import AllowAny
 
-With this setting, an anonymous POST or DELETE gets a 403 response and GET
-requests work as before. The setting applies to each DRF view of the project.
+    from location_api.views import LocationViewSet
+
+
+    class OpenLocationViewSet(LocationViewSet):
+        permission_classes = [AllowAny]
+
+
+    router = routers.DefaultRouter()
+    router.register(r"location", OpenLocationViewSet)
+
+    urlpatterns = [
+        path("api/location/", include("location_api.urls.search")),
+        path("api/", include(router.urls)),
+    ]
 
 Requirements
 ------------
@@ -241,11 +268,13 @@ The paths below use the URLconf of the quick start.
    * - ``GET /api/location/``
      - A GeoJSON ``FeatureCollection`` of the locations that are not archived.
    * - ``POST /api/location/``
-     - The status 201 and the new location as a GeoJSON ``Feature``.
+     - The status 201 and the new location as a GeoJSON ``Feature``. The
+       client must authenticate.
    * - ``GET``, ``PUT``, ``PATCH /api/location/{id}/``
      - One location as a GeoJSON ``Feature``.
    * - ``DELETE /api/location/{id}/``
-     - The status 204. The request deletes the row.
+     - The status 204. The request deletes the row. The client must
+       authenticate. ``PUT`` and ``PATCH`` have the same rule.
    * - ``GET /api/location/search/?term=``
      - A JSON list of at most 50 objects with ``label`` and ``value``.
 
@@ -269,7 +298,8 @@ Both filter by a bounding box. Only the order of the values differs.
 Limitations
 -----------
 
-* Anonymous clients can write by default. See `Permissions`_.
+* The package has no permission for each object. Each authenticated user can
+  write each location. See `Permissions`_.
 * The package works only on PostgreSQL with PostGIS. It uses a PostGIS point
   column, a ``tsvector`` column, a GIN index and PL/pgSQL triggers.
 * The search matches whole words and ignores case. ``term=par`` does not find

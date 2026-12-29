@@ -1,14 +1,28 @@
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.permissions import AllowAny
+from rest_framework.test import APIRequestFactory, APITestCase
 
+from location_api.views import LocationViewSet
 from tests.factories import LocationFactory, SupplierFactory
+
+LOCATION_DATA = {
+    "name": "New Test Location",
+    "point": {
+        "type": "Point",
+        "coordinates": [175.2801599999999951, -37.7911080000000013],
+    },
+    "country_code": "NZ",
+}
 
 
 class LocationAPITests(APITestCase):
     def setUp(self):
         supplier = SupplierFactory()
         self.location = LocationFactory(supplier=supplier)
+        user = get_user_model().objects.create_user("writer", password="writer-password")
+        self.client.force_authenticate(user)
 
     def test_location_detail(self):
         """
@@ -70,6 +84,78 @@ class LocationAPITests(APITestCase):
         url = reverse("location-detail", kwargs={"pk": self.location.id})
         response = self.client.delete(url)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+
+class LocationAPIPermissionTests(APITestCase):
+    """
+    The test settings use the default DRF authentication classes. The first
+    class, `SessionAuthentication`, sends no `WWW-Authenticate` header, so DRF
+    answers an anonymous write with 403 and not with 401.
+    """
+
+    def setUp(self):
+        self.location = LocationFactory()
+        self.list_url = reverse("location-list")
+        self.detail_url = reverse("location-detail", kwargs={"pk": self.location.id})
+
+    def test_anonymous_list(self):
+        response = self.client.get(self.list_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_anonymous_detail(self):
+        response = self.client.get(self.detail_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_anonymous_post_forbidden(self):
+        response = self.client.post(self.list_url, LOCATION_DATA, format="json")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(type(self.location).objects.filter(name=LOCATION_DATA["name"]).exists())
+
+    def test_anonymous_put_forbidden(self):
+        response = self.client.put(self.detail_url, LOCATION_DATA, format="json")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_anonymous_patch_forbidden(self):
+        response = self.client.patch(self.detail_url, {"name": "Changed"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.location.refresh_from_db()
+        self.assertNotEqual(self.location.name, "Changed")
+
+    def test_anonymous_delete_forbidden(self):
+        response = self.client.delete(self.detail_url)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(type(self.location).objects.filter(pk=self.location.pk).exists())
+
+    def test_authenticated_user_can_write(self):
+        user = get_user_model().objects.create_user("writer", password="writer-password")
+        self.client.force_authenticate(user)
+
+        response = self.client.post(self.list_url, LOCATION_DATA, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        response = self.client.patch(self.detail_url, {"name": "Changed"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        response = self.client.put(self.detail_url, LOCATION_DATA, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        response = self.client.delete(self.detail_url)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_basic_authentication_can_write(self):
+        """The quick start of the readme sends the credentials with `curl -u`."""
+        get_user_model().objects.create_user("writer", password="writer-password")
+        self.client.credentials(HTTP_AUTHORIZATION="Basic d3JpdGVyOndyaXRlci1wYXNzd29yZA==")
+
+        response = self.client.post(self.list_url, LOCATION_DATA, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_subclass_with_allow_any_restores_open_writes(self):
+        """The changelog names this subclass as the way back to open writes."""
+
+        class OpenLocationViewSet(LocationViewSet):
+            permission_classes = [AllowAny]
+
+        request = APIRequestFactory().post(self.list_url, LOCATION_DATA, format="json")
+        response = OpenLocationViewSet.as_view({"post": "create"})(request)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
 
 class LocationSearchAPITests(APITestCase):
