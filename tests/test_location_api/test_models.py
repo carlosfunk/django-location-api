@@ -1,4 +1,5 @@
 from django.contrib.gis.geos import Point
+from django.core.management import call_command
 from django.test import TestCase
 
 from location_api.models import Location
@@ -71,3 +72,9 @@ class TestLocation(TestCase):
         names = [loc.name for loc in locations]
 
         self.assertEqual(names, ["Alpha Location", "Beta Location", "Zebra Location"])
+
+
+class TestMigrations(TestCase):
+    def test_models_have_no_missing_migration(self):
+        # `makemigrations --check` raises `SystemExit` when a model differs from the migrations.
+        call_command("makemigrations", "--check", "--dry-run", verbosity=0)

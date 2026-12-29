@@ -4,7 +4,8 @@ from location_api_core.models import AbstractBaseLocation, Supplier, SupplierAli
 class Location(AbstractBaseLocation):
     """Concrete Location model for users who want to use it directly"""
 
-    class Meta:
+    # `AbstractBaseLocation.Meta` holds the index on `search_vector`.
+    class Meta(AbstractBaseLocation.Meta):
         ordering = ("name",)
 
 
