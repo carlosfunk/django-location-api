@@ -3,6 +3,7 @@ from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.db.models import F, Q
 from rest_framework import status, viewsets
 from rest_framework.exceptions import ParseError
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -78,6 +79,8 @@ class LocationViewSet(viewsets.ModelViewSet):
 
     queryset = get_location_model().objects.all()
     serializer_class = LocationSerializer
+    # The DRF default is `AllowAny`, which lets an anonymous client write.
+    permission_classes = [IsAuthenticatedOrReadOnly]
     bbox_filter_field = "point"
     filter_backends = (InBBoxFilter, InBBoxFilterGoogle)
 

@@ -13,6 +13,20 @@ Once v1.0.0 is released, the versioning scheme will adhere to `Semantic Versioni
 [Unreleased]
 ============
 
+Changed
+-------
+
+- **Breaking: anonymous clients cannot write**: ``LocationViewSet`` sets
+  ``permission_classes`` to ``[IsAuthenticatedOrReadOnly]``. An anonymous
+  POST, PUT, PATCH or DELETE gets a 403 response, or a 401 response when the
+  first authentication class sends a ``WWW-Authenticate`` header. GET requests
+  work as before. Before this version, the view used the DRF default
+  ``AllowAny`` and anonymous clients could create, change and delete
+  locations. To restore the old behaviour, subclass ``LocationViewSet``, set
+  ``permission_classes = [AllowAny]`` and register the subclass on your own
+  router in place of ``include("location_api.urls")``. The "Permissions"
+  section of ``README.rst`` has the code.
+
 Added
 -----
 
