@@ -206,8 +206,8 @@ Requirements
 
 * Python 3.9 or later.
 * Django 4.2 or later. The quick start above runs on Django 6.1.
+* DRF 3.13 or later, ``djangorestframework-gis`` 0.18 or later and
   ``django-filter`` 21.1 or later. ``pip`` installs them.
-  or later and ``django-filter`` 21.1 or later. ``pip`` installs them.
 
 With Django 6, ``django.contrib.postgres`` must be in ``INSTALLED_APPS``.
 Without it, ``migrate`` stops with the error ``postgres.E005``.
