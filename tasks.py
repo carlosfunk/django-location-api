@@ -19,7 +19,7 @@ COVERAGE_REPORT = COVERAGE_DIR.joinpath("index.html")
 DOCS_DIR = ROOT_DIR.joinpath("docs")
 DOCS_BUILD_DIR = DOCS_DIR.joinpath("_build")
 DOCS_INDEX = DOCS_BUILD_DIR.joinpath("index.html")
-PYTHON_DIRS = [str(ROOT_DIR / d) for d in ("location_api_core", "location_api", "tests")]
+PYTHON_DIRS = [str(ROOT_DIR / d) for d in ("location_api_core", "location_api", "tests", "examples")]
 
 
 def _delete_file(file):
