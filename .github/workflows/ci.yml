@@ -129,11 +129,8 @@ jobs:
         if: matrix.django == '6.1' && matrix.drf != 'latest'
         run: uv pip install "djangorestframework>=3.18" "django~=${{ matrix.django }}.0"
       # `uv run` without `--no-sync` installs the versions of `uv.lock` again.
-      # This step uses `--no-sync` and comes before "Run tests", so the examples
-      # run on the Django version of the row. The DRF packages of `uv.lock` do
-      # not load on Django 6.1, so the step runs only on the rows with the newest.
+      # `--no-sync` keeps the Django and DRF versions of the row.
       - name: Run the example projects
-        if: matrix.drf == 'latest'
         run: |
           uv run --no-sync python examples/basic/manage.py check
           uv run --no-sync python examples/basic/manage.py migrate
