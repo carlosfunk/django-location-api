@@ -130,6 +130,13 @@ To run a subset of tests, pass a dotted test path to the runner::
 
     $ uv run python ./runtests.py tests.test_location_api.test_models
 
+To create a migration for the concrete ``location_api`` app, run
+``makemigrations`` in the basic example project::
+
+    $ docker compose run --rm django python examples/basic/manage.py makemigrations location_api
+
+The commands that run the two example projects are in ``examples/README.md``.
+
 Deploying
 ---------
 
