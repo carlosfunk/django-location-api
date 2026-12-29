@@ -20,10 +20,19 @@ docker compose run --rm django python examples/basic/manage.py migrate
 docker compose up django
 
 # Custom example on port 8001 (separate profile)
-docker compose run --rm -T custom-example python examples/custom/manage.py makemigrations myapp
 docker compose run --rm -T custom-example python examples/custom/manage.py migrate
 docker compose --profile custom up custom-example
 ```
 
 Both services use the `postgres` Compose service. They use different tables,
 so both can run at the same time against one database.
+
+## Test
+
+Each example has one test that writes a location and reads it through the
+API. CI runs the two tests.
+
+```bash
+docker compose run --rm django python examples/basic/manage.py test basic
+docker compose run --rm -T custom-example python examples/custom/manage.py test myapp
+```
