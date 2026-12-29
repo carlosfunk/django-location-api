@@ -122,6 +122,12 @@ jobs:
       - name: Install the newest DRF packages
         if: matrix.drf == 'latest'
         run: uv pip install --upgrade djangorestframework djangorestframework-gis django-filter "django~=${{ matrix.django }}.0"
+      # DRF 3.17 of `uv.lock` does not load on Django 6.1. DRF 3.18 loads on
+      # Django 6.1 and needs Django 5.2. `uv.lock` holds Django 4.2, so it cannot
+      # hold DRF 3.18.
+      - name: Install a DRF version that loads on Django 6.1
+        if: matrix.django == '6.1' && matrix.drf != 'latest'
+        run: uv pip install "djangorestframework>=3.18" "django~=${{ matrix.django }}.0"
       # `uv run` without `--no-sync` installs the versions of `uv.lock` again.
       # This step uses `--no-sync` and comes before "Run tests", so the examples
       # run on the Django version of the row. The DRF packages of `uv.lock` do
@@ -139,4 +145,7 @@ jobs:
       - name: Run tests
         env:
           DATABASE_URL: "postgres://${{ env.POSTGRES_USER }}:${{ env.POSTGRES_PASSWORD }}@localhost:5432/${{ env.POSTGRES_DB }}"
-        run: uv run python ./runtests.py
+        # The first command stops the step when Django is not the version of the row.
+        run: |
+          uv run --no-sync python -c "import sys, django; from importlib.metadata import version; print('django', django.get_version(), *(f'{p} {version(p)}' for p in ('djangorestframework', 'djangorestframework-gis', 'django-filter'))); sys.exit(not django.get_version().startswith('${{ matrix.django }}.'))"
+          uv run --no-sync python ./runtests.py

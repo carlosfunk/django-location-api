@@ -27,6 +27,16 @@ Added
   ``INSTALLED_APPS``. Without it, the system check ``postgres.E005`` fails for
   the ``search_vector`` field.
 
+Fixed
+-----
+
+- **CI Django versions**: each CI row ran the tests on Django 4.2.6, because
+  ``uv run`` installed the versions of ``uv.lock`` again. The test step now
+  uses ``uv run --no-sync``. It prints the installed versions and stops when
+  Django is not the version of the row. ``uv.lock`` now holds DRF 3.17, and
+  DRF 3.16 for Python 3.9. The Django 6.1 rows install DRF 3.18, because
+  DRF 3.17 does not load on Django 6.1.
+
 [0.3.1] - 2026-12-22
 ====================
 
