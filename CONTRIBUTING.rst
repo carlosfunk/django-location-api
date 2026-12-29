@@ -135,6 +135,13 @@ To run a subset of the tests, pass a dotted test path to the runner::
 
     $ uv run python ./runtests.py tests.test_location_api.test_models
 
+To run the tests on another Django version, install it and run the tests with
+``--no-sync``. Without ``--no-sync``, ``uv run`` installs the versions of
+``uv.lock`` again::
+
+    $ uv pip install "django~=5.2.0"
+    $ uv run --no-sync python ./runtests.py
+
 To create a migration for the concrete ``location_api`` app, run
 ``makemigrations`` in the basic example project::
 
