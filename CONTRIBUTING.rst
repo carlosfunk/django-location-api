@@ -51,8 +51,8 @@ If you propose a feature:
 * Keep the scope narrow, so that the feature is easy to implement.
 * Volunteers maintain this project, and contributions are welcome.
 
-Get Started!
-------------
+Get Started
+-----------
 
 Set up ``django-location-api`` for local development with these steps.
 
@@ -114,11 +114,11 @@ Before you submit a pull request, check that it meets these guidelines:
 
 1. The pull request includes tests.
 2. If the pull request adds a feature, update the docs. Put the feature in a
-   function with a docstring, and add the feature to the list in
-   ``README.rst``.
-3. The pull request works on Python 3.9 through 3.13 and Django 4.2, 5.1,
-   and 5.2. GitHub Actions runs the full matrix on each pull request. The CI
-   badge on the README shows the result.
+   function with a docstring. Update ``README.rst`` when the change affects a
+   section of it.
+3. The pull request works on each Python and Django version that CI tests.
+   The matrix in ``.github/workflows/ci.yml`` lists the tested versions.
+   GitHub Actions runs the full matrix on each pull request.
 
 Tips
 ----

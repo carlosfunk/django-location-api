@@ -2,132 +2,37 @@
 Usage
 =====
 
-Basic Setup
------------
+Setup and API
+-------------
 
-1. Add the ``django-location-api`` apps to ``INSTALLED_APPS``. The
-   Installation page gives the options.
+The readme has the setup steps and the API description:
 
-2. Include the ``location_api`` URLconfs in the ``urls.py`` of your project::
+* `Quick start`_ has the settings, the URLconf and the first requests.
+* `Endpoints`_ lists the requests, the responses and the query parameters.
+* `Permissions`_ describes the default write access of anonymous clients.
+* `Custom Location model`_ describes how to add fields to the model and to
+  the API.
 
-    from django.urls import path, include
+.. _Quick start: https://github.com/carlosfunk/django-location-api#quick-start
+.. _Endpoints: https://github.com/carlosfunk/django-location-api#endpoints
+.. _Permissions: https://github.com/carlosfunk/django-location-api#permissions
+.. _Custom Location model: https://github.com/carlosfunk/django-location-api#custom-location-model
 
-    urlpatterns = [
-        # ... other patterns
-        path("api/", include("location_api.urls")),
-        path("", include("location_api.urls.search")),
-    ]
-
-3. Run ``migrate`` to create the database tables::
-
-    python manage.py migrate
-
-4. Optional: set a custom Location model in ``settings.py``::
-
-    LOCATION_API_LOCATION_MODEL = "your_app.Location"
-
-Using Abstract Models
----------------------
-
-With the abstract models, define your custom Location model:
-
-.. code-block:: python
-
-    # myapp/models.py
-    from location_api_core.models import AbstractBaseLocation
-
-    class Location(AbstractBaseLocation):
-        # Add custom fields
-        website = models.URLField(blank=True)
-        rating = models.FloatField(null=True, blank=True)
-        
-        def __str__(self):
-            return f"{self.name} ({self.country_code})"
-        
-        class Meta:
-            ordering = ("name",)
-            verbose_name_plural = "My Locations"
-
-Register your model in the Django admin:
-
-.. code-block:: python
-
-    # myapp/admin.py
-    from django.contrib import admin
-    from .models import Location
-
-    @admin.register(Location)
-    class LocationAdmin(admin.ModelAdmin):
-        list_display = ("name", "country_code", "supplier", "created")
-        list_filter = ("country_code", "supplier", "archived")
-        search_fields = ("name",)
-
-API Usage
+Suppliers
 ---------
 
-Creating Locations
-~~~~~~~~~~~~~~~~~~
-
-.. code-block:: python
-
-    import requests
-    from django.contrib.gis.geos import Point
-
-    # Create a location via API
-    data = {
-        "name": "Central Park",
-        "point": {
-            "type": "Point", 
-            "coordinates": [-73.965355, 40.782865]
-        },
-        "country_code": "US",
-        "attributes": {
-            "type": "park",
-            "area": "843 acres"
-        }
-    }
-    
-    response = requests.post(
-        "http://localhost:8000/api/locations/",
-        json=data
-    )
-
-Querying Locations
-~~~~~~~~~~~~~~~~~~
-
-.. code-block:: python
-
-    # List all locations
-    response = requests.get("http://localhost:8000/api/locations/")
-    
-    # Search by name
-    response = requests.get(
-        "http://localhost:8000/locations/search/?term=park"
-    )
-    
-    # Geographic bounding box query
-    # Format: min_lon,min_lat,max_lon,max_lat
-    response = requests.get(
-        "http://localhost:8000/api/locations/?in_bbox=-74.0,40.7,-73.9,40.8"
-    )
-
-Working with Suppliers
-~~~~~~~~~~~~~~~~~~~~~~
+A ``SupplierAlias`` holds a regular expression that identifies a supplier.
+``Supplier.objects.identify()`` finds a supplier from a string:
 
 .. code-block:: python
 
     from location_api_core.models import Supplier, SupplierAlias
 
-    # Create supplier
     supplier = Supplier.objects.create(name="My Company")
-    
-    # Add alias for automatic identification
-    SupplierAlias.objects.create(
-        supplier=supplier,
-        regex=r"my.?company"  # Matches "My Company", "MyCompany", etc.
-    )
-    
-    # Use identify method
+
+    # The expression matches "My Company" and "MyCompany".
+    SupplierAlias.objects.create(supplier=supplier, regex=r"my.?company")
+
     found_supplier = Supplier.objects.identify("MyCompany Ltd")
 
 Models
@@ -139,12 +44,12 @@ Models
     * ``country_code`` - at most 3 characters, optional
     * ``gisprecision`` - free text, optional
     * ``attributes`` - a JSON field for other data
-    * ``supplier`` - an optional foreign key to ``Supplier``
-    * ``slug`` - written on ``save()`` from the name and the supplier name
+    * ``supplier`` - a foreign key to ``Supplier``. The column accepts NULL.
+    * ``slug`` - ``save()`` writes it from the name and the supplier name
     * ``archived`` - when true, ``objects`` and the API hide the row.
       ``objects_with_archived`` includes archived rows.
-    * ``search_vector`` - the full-text search vector, written by database
-      triggers
+    * ``search_vector`` - the full-text search vector. Database triggers write
+      it.
     * ``created`` and ``modified`` - timestamps
 
 ``Supplier``
@@ -171,8 +76,9 @@ Since version 0.3.0, ``AbstractBaseLocation`` has PostgreSQL full-text search.
   numeric values of ``attributes`` with weight B.
 * ``location_api_core`` connects a ``post_migrate`` handler. On each
   ``migrate``, the handler installs an INSERT trigger and an UPDATE trigger on
-  the table of each concrete ``AbstractBaseLocation`` subclass. The triggers
-  write ``search_vector`` when ``name`` or ``attributes`` changes.
+  the table of each concrete ``AbstractBaseLocation`` subclass.
+* The INSERT trigger writes ``search_vector`` for each new row. The UPDATE
+  trigger writes it when ``name`` or ``attributes`` changes.
 * The handler also fills ``search_vector`` for existing rows where it is NULL.
 
 ``location_api`` includes the migration for the column and the index. If you
@@ -180,37 +86,26 @@ use your own Location model, run ``makemigrations`` and then ``migrate`` after
 an upgrade from a version before 0.3.0 to add the column and the index to your
 table.
 
-Model Customization
--------------------
+Admin
+-----
 
-The `Models`_ section lists the fields of ``AbstractBaseLocation``.
+``location_api`` registers ``Location``, ``Supplier`` and ``SupplierAlias`` in
+the Django admin. The ``Supplier`` page edits the aliases of the supplier in
+an inline table.
 
-You can override these fields or add fields:
+``location_api_core`` has no admin classes. If you use your own Location
+model, register it in the ``admin.py`` of your app:
 
 .. code-block:: python
 
-    class Location(AbstractBaseLocation):
-        # Override supplier relationship
-        supplier = models.ForeignKey(
-            'myapp.MySupplier',
-            on_delete=models.CASCADE,
-            related_name='locations'
-        )
-        
-        # Add custom fields
-        phone = models.CharField(max_length=20, blank=True)
-        email = models.EmailField(blank=True)
-        
-        # Override methods
-        def get_absolute_url(self):
-            return f"/locations/{self.slug}/"
+    # your_app/admin.py
+    from django.contrib import admin
 
-Admin Interface
----------------
+    from .models import YourLocationModel
 
-Start the development server and open the Django admin at http://127.0.0.1:8000/admin/ to:
 
-* Create and manage locations
-* Set up suppliers and their aliases
-* View location data on maps (if django-leaflet is installed)
-* Bulk import/export location data
+    @admin.register(YourLocationModel)
+    class YourLocationModelAdmin(admin.ModelAdmin):
+        list_display = ("name", "country_code", "supplier", "created")
+        list_filter = ("country_code", "supplier")
+        search_fields = ("name",)
