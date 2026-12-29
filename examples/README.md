@@ -1,19 +1,18 @@
 # Examples
 
-Two runnable Django projects demonstrating the two ways to consume
+Two Django projects that you can run. Each shows one way to use
 `django-location-api`.
 
 | Example | Use when | Apps installed |
 |---------|----------|----------------|
-| [`basic/`](./basic/) | You want the drop-in concrete `Location` model and CRUD/search/bbox API without customising anything. | `location_api_core`, `location_api` |
-| [`custom/`](./custom/) | You need extra fields on the Location model. Inherits from `AbstractBaseLocation` and wires up via `LOCATION_API_LOCATION_MODEL`. | `location_api_core`, your app |
+| [`basic/`](./basic/) | The packaged `Location` model and its API are sufficient. | `location_api_core`, `location_api` |
+| [`custom/`](./custom/) | The Location model needs more fields. The model inherits from `AbstractBaseLocation`, and `LOCATION_API_LOCATION_MODEL` names it. | `location_api_core`, your app |
 
-Both examples expect a PostgreSQL database with the PostGIS extension
-installed. The repository ships a Docker Compose setup that provides this
-for you — see each example's `README.md` for the exact commands, or the
-TL;DR below.
+Both examples need a PostgreSQL database with the PostGIS extension. The
+Docker Compose setup of the repository provides one. The `README.md` of each
+example has the full commands.
 
-## TL;DR (Docker)
+## Run with Docker
 
 ```bash
 # Basic example on port 8000
@@ -26,5 +25,5 @@ docker compose run --rm -T custom-example python examples/custom/manage.py migra
 docker compose --profile custom up custom-example
 ```
 
-Both services share the `postgres` Compose service, so you can run them
-simultaneously against the same database (they use different tables).
+Both services use the `postgres` Compose service. They use different tables,
+so both can run at the same time against one database.

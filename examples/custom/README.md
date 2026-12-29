@@ -1,25 +1,24 @@
-# Custom Example — `location_api_core` + Your Own Location Model
+# Custom example: `location_api_core` with your own Location model
 
-This example shows how to use `django-location-api`'s abstract base
-(`AbstractBaseLocation`) to define your own `Location` model with extra
-fields, while still using the package's URL and serializer patterns.
+This example defines a Location model with two more fields. The model
+inherits from `AbstractBaseLocation`. The example has its own serializer,
+view and router.
 
-Use this example when the stock `location_api.Location` model doesn't have
-all the fields you need. For the drop-in, no-customisation path see
-[`../basic/`](../basic/).
+Use this example when `location_api.Location` does not have the fields that
+you need. For the packaged model, see [`../basic/`](../basic/).
 
-## What This Example Adds
+## Added fields
 
 `myapp.CustomLocation` inherits from `AbstractBaseLocation` and adds two
 fields:
 
-- `notes` — free-form text
-- `external_id` — indexed string for cross-system references
+- `notes`: text
+- `external_id`: an indexed string, for the id of the location in another system
 
-## Key Wiring
+## Configuration
 
 ```python
-# settings.py — only location_api_core installed (NOT location_api)
+# settings.py: `location_api_core` is installed, `location_api` is not
 INSTALLED_APPS = [
     ...,
     "location_api_core",
@@ -38,26 +37,26 @@ class CustomLocation(AbstractBaseLocation):
     external_id = models.CharField(max_length=64, blank=True, default="")
 ```
 
-## Setup — Docker (recommended)
+## Setup with Docker
 
-The `custom-example` service is defined behind the `custom` Compose profile
-and runs on port **8001** so it can run alongside `basic` on 8000.
+The `custom-example` service is in the `custom` Compose profile. It uses port
+8001, so it can run at the same time as `basic` on port 8000.
 
 From the repository root:
 
 ```bash
-# Generate and apply migrations for the CustomLocation model
+# Make and apply the migrations for the `CustomLocation` model
 docker compose run --rm -T custom-example python examples/custom/manage.py makemigrations myapp
 docker compose run --rm -T custom-example python examples/custom/manage.py migrate
 
-# (Optional) create an admin user
+# Optional: create a user for the Django admin
 docker compose run --rm -T custom-example python examples/custom/manage.py createsuperuser
 
 # Run the dev server at http://localhost:8001
 docker compose --profile custom up custom-example
 ```
 
-## Setup — Local venv
+## Setup with a local virtual environment
 
 ```bash
 cd examples/custom
@@ -75,13 +74,13 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-## Try It
+## Try it
 
 - Admin: http://localhost:8001/admin/
 - Location API: http://localhost:8001/api/location/
 
-The `notes` and `external_id` fields should appear on the serialized
-responses alongside the base fields. Quick smoke test:
+Each response has the `notes` and `external_id` fields with the base fields.
+Send one request:
 
 ```bash
 curl -s -X POST http://localhost:8001/api/location/ \

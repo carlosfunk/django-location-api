@@ -7,11 +7,16 @@ Installation
 Requirements
 ------------
 
-* Python 3.9+
-* Django 4.2+
-* PostgreSQL with PostGIS extension
-* Django REST Framework
-* django-rest-framework-gis
+* Python 3.9 or later
+* Django 4.2 or later
+* A PostgreSQL database with the PostGIS extension
+* The GDAL, GEOS and PROJ libraries
+* ``djangorestframework``, ``djangorestframework-gis`` and ``django-filter``.
+  ``pip`` installs them.
+
+The `Requirements`_ section of the readme gives the minimum versions.
+
+.. _Requirements: https://github.com/carlosfunk/django-location-api#requirements
 
 Stable release
 --------------
@@ -20,12 +25,13 @@ To install Django Location API, run this command in your terminal:
 
 .. code-block:: console
 
-    $ pip install django-location-api
+    $ pip install django-location-api psycopg2-binary
 
-This is the preferred method to install Django Location API, as it will always install the most recent stable release.
+This command installs the most recent release from PyPI.
+``psycopg2-binary`` is the PostgreSQL driver. The package installs no driver.
 
-If you don't have `pip`_ installed, this `Python installation guide`_ can guide
-you through the process.
+If you do not have `pip`_, the `Python installation guide`_ describes how to
+install it.
 
 .. _pip: https://pip.pypa.io
 .. _Python installation guide: http://docs.python-guide.org/en/latest/starting/installation/
@@ -33,93 +39,50 @@ you through the process.
 Configuration
 -------------
 
-Django Location API provides two apps that can be used separately or together:
+Django Location API has two apps:
 
-**location_api_core**
-    Contains abstract base models for inheritance
+``location_api_core``
+    Has the abstract model ``AbstractBaseLocation`` and the models
+    ``Supplier`` and ``SupplierAlias``.
 
-**location_api** 
-    Contains concrete Location model implementation
+``location_api``
+    Has the concrete model ``Location``, the serializer, the views, the
+    URLconfs and the admin classes. It needs ``location_api_core``.
 
-Installation Options
---------------------
+To use the concrete model, add ``django.contrib.gis``,
+``django.contrib.postgres``, ``rest_framework``, ``rest_framework_gis``,
+``location_api_core`` and ``location_api`` to ``INSTALLED_APPS``. The
+`Quick start`_ section of the readme has the settings and the URLconf.
 
-Option 1: Using Abstract Models (Recommended)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+To use your own Location model, replace ``location_api`` with your app in
+``INSTALLED_APPS`` and set ``LOCATION_API_LOCATION_MODEL``. The
+`Custom Location model`_ section of the readme has the steps.
 
-Use this approach when you want to customize the Location model or avoid ContentType conflicts:
-
-1. Add to ``INSTALLED_APPS``:
-
-.. code-block:: python
-
-    INSTALLED_APPS = [
-        # ... other apps
-        "rest_framework",
-        "rest_framework_gis",
-        "location_api_core",  # Only install core
-        "your_app",           # Your app with custom Location
-    ]
-
-2. Create your custom Location model:
-
-.. code-block:: python
-
-    # your_app/models.py
-    from location_api_core.models import AbstractBaseLocation
-
-    class Location(AbstractBaseLocation):
-        # Add your custom fields
-        custom_field = models.CharField(max_length=100)
-        
-        class Meta:
-            ordering = ("name",)
-
-3. Configure the API to use your model:
-
-.. code-block:: python
-
-    # settings.py
-    LOCATION_API_LOCATION_MODEL = "your_app.Location"
-
-Option 2: Using Concrete Models (Quick Start)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Use this approach for quick setup without customization:
-
-.. code-block:: python
-
-    INSTALLED_APPS = [
-        # ... other apps
-        "rest_framework",
-        "rest_framework_gis", 
-        "location_api_core",  # Core models
-        "location_api",       # Concrete Location model
-    ]
-
+.. _Quick start: https://github.com/carlosfunk/django-location-api#quick-start
+.. _Custom Location model: https://github.com/carlosfunk/django-location-api#custom-location-model
 
 From source
 -----------
 
-The source for Django Location API can be downloaded from the `Github repo`_.
+The source for Django Location API is in the `GitHub repo`_.
 
-You can either clone the public repository:
-
-.. code-block:: console
-
-    $ git clone git://github.com/carlosfunk/django-location-api
-
-Or download the `tarball`_:
+Clone the public repository:
 
 .. code-block:: console
 
-    $ curl -OJL https://github.com/carlosfunk/django-location-api/tarball/master
+    $ git clone https://github.com/carlosfunk/django-location-api.git
 
-Once you have a copy of the source, you can install it with:
+Or download the `tarball`_ and extract it:
+
+.. code-block:: console
+
+    $ curl -OJL https://github.com/carlosfunk/django-location-api/tarball/main
+
+Then run this command in the source directory:
 
 .. code-block:: console
 
     $ pip install .
 
-.. _Github repo: https://github.com/carlosfunk/django-location-api
-.. _tarball: https://github.com/carlosfunk/django-location-api/tarball/master
+.. _GitHub repo: https://github.com/carlosfunk/django-location-api
+.. _tarball: https://github.com/carlosfunk/django-location-api/tarball/main
